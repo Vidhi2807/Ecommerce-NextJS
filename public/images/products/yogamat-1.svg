@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3f2e18"/>
+      <stop offset="100%" stop-color="#5c4020"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="45%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="400" cy="340" r="310" fill="url(#glow)"/>
+  <rect x="48" y="48" width="176" height="36" rx="18" fill="rgba(255,255,255,0.1)"/>
+  <text x="136" y="71" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#e2e8f0" text-anchor="middle" letter-spacing="1.6">STUDIO EDITION</text>
+  <g >
+    
+    <rect x="245" y="280" width="310" height="135" rx="67" fill="rgba(255,255,255,0.1)" stroke="#fde68a" stroke-width="4"/>
+    <circle cx="312" cy="347" r="48" fill="#fde68a" fill-opacity="0.28" stroke="#fde68a" stroke-width="3"/>
+    <circle cx="312" cy="347" r="18" fill="#fde68a"/>
+  
+  </g>
+  <text x="400" y="615" font-family="system-ui,sans-serif" font-size="38" font-weight="700" fill="#ffffff" text-anchor="middle">ZenFlow Cork</text>
+  <text x="400" y="658" font-family="system-ui,sans-serif" font-size="20" font-weight="500" fill="#fde68a" text-anchor="middle" letter-spacing="2">5MM ECO MAT</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c1917"/>
+      <stop offset="100%" stop-color="#292524"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="45%">
+      <stop offset="0%" stop-color="#fb923c" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="400" cy="340" r="310" fill="url(#glow)"/>
+  <rect x="48" y="48" width="176" height="36" rx="18" fill="rgba(255,255,255,0.1)"/>
+  <text x="136" y="71" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#e2e8f0" text-anchor="middle" letter-spacing="1.6">DETAIL VIEW</text>
+  <g transform="translate(400 350) rotate(-8) scale(1.08) translate(-400 -350)">
+    
+    <path d="M315 270 H465 L485 450 H295 Z" fill="rgba(255,255,255,0.1)" stroke="#fb923c" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M305 385 C245 370 245 265 275 245" fill="none" stroke="#fb923c" stroke-width="8" stroke-linecap="round"/>
+    <path d="M472 295 C520 295 520 400 478 400" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="8" stroke-linecap="round"/>
+    <rect x="285" y="454" width="210" height="20" rx="10" fill="#fb923c"/>
+  
+  </g>
+  <text x="400" y="615" font-family="system-ui,sans-serif" font-size="38" font-weight="700" fill="#ffffff" text-anchor="middle">Barista Kettle</text>
+  <text x="400" y="658" font-family="system-ui,sans-serif" font-size="20" font-weight="500" fill="#fb923c" text-anchor="middle" letter-spacing="2">PID POUR-OVER</text>
+</svg>

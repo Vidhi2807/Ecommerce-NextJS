@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#431407"/>
+      <stop offset="100%" stop-color="#7c2d12"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="45%">
+      <stop offset="0%" stop-color="#fdba74" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#fdba74" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="400" cy="340" r="310" fill="url(#glow)"/>
+  <rect x="48" y="48" width="176" height="36" rx="18" fill="rgba(255,255,255,0.1)"/>
+  <text x="136" y="71" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#e2e8f0" text-anchor="middle" letter-spacing="1.6">STUDIO EDITION</text>
+  <g >
+    
+    <path d="M320 245 H380 L395 320 C410 385 395 460 350 460 C305 460 290 385 305 320 Z" fill="#fdba74" fill-opacity="0.3" stroke="#fdba74" stroke-width="4"/>
+    <path d="M430 285 H480 L492 345 C504 395 492 460 455 460 C418 460 406 395 418 345 Z" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.55)" stroke-width="3"/>
+  
+  </g>
+  <text x="400" y="615" font-family="system-ui,sans-serif" font-size="38" font-weight="700" fill="#ffffff" text-anchor="middle">Ceramic Duo</text>
+  <text x="400" y="658" font-family="system-ui,sans-serif" font-size="20" font-weight="500" fill="#fdba74" text-anchor="middle" letter-spacing="2">MATTE STONEWARE</text>
+</svg>

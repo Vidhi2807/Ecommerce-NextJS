@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="45%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="400" cy="340" r="310" fill="url(#glow)"/>
+  <rect x="48" y="48" width="176" height="36" rx="18" fill="rgba(255,255,255,0.1)"/>
+  <text x="136" y="71" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#e2e8f0" text-anchor="middle" letter-spacing="1.6">STUDIO EDITION</text>
+  <g >
+    
+    <rect x="364" y="205" width="72" height="34" rx="8" fill="#7dd3fc"/>
+    <path d="M356 245 H444 L458 285 V455 C458 468 448 478 435 478 H365 C352 478 342 468 342 455 V285 Z" fill="rgba(255,255,255,0.1)" stroke="#7dd3fc" stroke-width="4"/>
+    <path d="M342 340 H458" stroke="#7dd3fc" stroke-width="2" stroke-opacity="0.5"/>
+  
+  </g>
+  <text x="400" y="615" font-family="system-ui,sans-serif" font-size="38" font-weight="700" fill="#ffffff" text-anchor="middle">ThermoFlask 1L</text>
+  <text x="400" y="658" font-family="system-ui,sans-serif" font-size="20" font-weight="500" fill="#7dd3fc" text-anchor="middle" letter-spacing="2">VACUUM STEEL</text>
+</svg>

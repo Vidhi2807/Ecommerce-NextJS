@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --lux-ivory: #F7F5F0;
+  --lux-white: #FFFFFF;
+  --lux-charcoal: #171717;
+  --lux-soft-grey: #E9E7E1;
+  --lux-accent: #FF623D;
+  --lux-muted: #77736D;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--lux-ivory);
+  color: var(--lux-charcoal);
+  font-family: "Plus Jakarta Sans", "Inter", "Helvetica Neue", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: #FF623D;
+  color: #FFFFFF;
+}
+
+.font-editorial {
+  font-family: "Georgia", "Times New Roman", serif;
+}

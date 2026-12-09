@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <rect width="48" height="48" rx="14" fill="#171717"/>
+  <!-- Architectural L Monogram with subtle curved bag/handle arc -->
+  <path
+    d="M15 12V31C15 33.7614 17.2386 36 20 36H33"
+    stroke="#F7F5F0"
+    stroke-width="3.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Subtle inner handle/arch accent -->
+  <path
+    d="M21 15C21 12.7909 22.7909 11 25 11C27.2091 11 29 12.7909 29 15"
+    stroke="#F7F5F0"
+    stroke-opacity="0.38"
+    stroke-width="1.8"
+    stroke-linecap="round"
+  />
+  <!-- Signature 4-point Luxora Sparkle -->
+  <path
+    d="M31 15L32.45 19.55L37 21L32.45 22.45L31 27L29.55 22.45L25 21L29.55 19.55L31 15Z"
+    fill="#FF623D"
+  />
+</svg>

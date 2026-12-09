@@ -1,0 +1,325 @@
+[
+  {
+    "name": "AeroPods Pro ANC Wireless Earbuds",
+    "slug": "aeropods-pro-anc-wireless-earbuds",
+    "description": "Precision-tuned active noise cancelling earbuds with 36-hour battery life, spatial audio support, and IPX5 sweat resistance for seamless work and travel listening.",
+    "price": 4999,
+    "stock": 42,
+    "category": "Electronics",
+    "subCategory": "Audio",
+    "brand": "Veloce Audio",
+    "images": [
+      "/images/products/aeropods-1.svg",
+      "/images/products/aeropods-2.svg"
+    ],
+    "variants": [
+      { "label": "Obsidian Black", "stock": 24 },
+      { "label": "Pearl White", "stock": 18 }
+    ],
+    "rating": 4.8,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": true,
+    "salesCount": 148
+  },
+  {
+    "name": "PulseWatch Series 5 AMOLED",
+    "slug": "pulsewatch-series-5-amoled",
+    "description": "Ultra-bright 1.43-inch AMOLED smartwatch with dual-band GPS, continuous heart-rate and SpO2 tracking, 14-day endurance battery, and sapphire crystal glass.",
+    "price": 7499,
+    "stock": 28,
+    "category": "Electronics",
+    "subCategory": "Wearables",
+    "brand": "ChronoTech",
+    "images": [
+      "/images/products/pulsewatch-1.svg",
+      "/images/products/pulsewatch-2.svg"
+    ],
+    "variants": [
+      { "label": "42mm / Titanium", "stock": 12 },
+      { "label": "46mm / Midnight", "stock": 16 }
+    ],
+    "rating": 4.7,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": true,
+    "salesCount": 112
+  },
+  {
+    "name": "StudioMax Over-Ear Monitor Headphones",
+    "slug": "studiomax-over-ear-monitor-headphones",
+    "description": "Reference-grade 45mm neodymium drivers housed in memory-foam acoustic earcups. Supports lossless USB-C audio and multipoint Bluetooth 5.4.",
+    "price": 8999,
+    "stock": 19,
+    "category": "Electronics",
+    "subCategory": "Audio",
+    "brand": "Veloce Audio",
+    "images": [
+      "/images/products/studiomax-1.svg",
+      "/images/products/studiomax-2.svg"
+    ],
+    "variants": [
+      { "label": "Graphite", "stock": 11 },
+      { "label": "Sandstone", "stock": 8 }
+    ],
+    "rating": 4.9,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": false,
+    "salesCount": 94
+  },
+  {
+    "name": "VoltDock 65W GaN Charging Hub",
+    "slug": "voltdock-65w-gan-charging-hub",
+    "description": "Compact gallium-nitride fast charger with dual USB-C PD 3.0 ports and one USB-A port to power laptops, tablets, and phones simultaneously.",
+    "price": 2299,
+    "stock": 65,
+    "category": "Electronics",
+    "subCategory": "Accessories",
+    "brand": "VoltCore",
+    "images": [
+      "/images/products/voltdock-1.svg",
+      "/images/products/voltdock-2.svg"
+    ],
+    "variants": [
+      { "label": "65W Dual USB-C", "stock": 40 },
+      { "label": "100W Pro", "stock": 25 }
+    ],
+    "rating": 4.6,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": false,
+    "salesCount": 167
+  },
+  {
+    "name": "StrideRunner Knit Sneakers",
+    "slug": "striderunner-knit-sneakers",
+    "description": "Breathable engineered-knit running and lifestyle sneakers built with dual-density nitrogen-infused foam cushioning and high-traction rubber outsoles.",
+    "price": 3799,
+    "stock": 35,
+    "category": "Fashion",
+    "subCategory": "Footwear",
+    "brand": "UrbanPace",
+    "images": [
+      "/images/products/striderunner-1.svg",
+      "/images/products/striderunner-2.svg"
+    ],
+    "variants": [
+      { "label": "UK 8 / Cloud Grey", "stock": 12 },
+      { "label": "UK 9 / Cloud Grey", "stock": 13 },
+      { "label": "UK 10 / Onyx", "stock": 10 }
+    ],
+    "rating": 4.6,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": true,
+    "salesCount": 135
+  },
+  {
+    "name": "Alpine Weatherproof Parka",
+    "slug": "alpine-weatherproof-parka",
+    "description": "Three-layer seam-sealed windproof and waterproof commuter parka with recycled thermal insulation, storm hood, and fleece-lined utility pockets.",
+    "price": 5499,
+    "stock": 22,
+    "category": "Fashion",
+    "subCategory": "Outerwear",
+    "brand": "NordicThread",
+    "images": [
+      "/images/products/parka-1.svg",
+      "/images/products/parka-2.svg"
+    ],
+    "variants": [
+      { "label": "S / Forest Olive", "stock": 6 },
+      { "label": "M / Forest Olive", "stock": 9 },
+      { "label": "L / Charcoal", "stock": 7 }
+    ],
+    "rating": 4.5,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": false,
+    "salesCount": 73
+  },
+  {
+    "name": "Metro Everyday Tech Backpack",
+    "slug": "metro-everyday-tech-backpack",
+    "description": "22L water-resistant ballistic nylon backpack featuring a suspended 16-inch laptop sleeve, magnetic quick-access pocket, and luggage pass-through.",
+    "price": 2999,
+    "stock": 31,
+    "category": "Fashion",
+    "subCategory": "Bags",
+    "brand": "NomadCraft",
+    "images": [
+      "/images/products/backpack-1.svg",
+      "/images/products/backpack-2.svg"
+    ],
+    "variants": [
+      { "label": "22L / Slate", "stock": 18 },
+      { "label": "22L / Midnight", "stock": 13 }
+    ],
+    "rating": 4.8,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": true,
+    "salesCount": 121
+  },
+  {
+    "name": "Classic Selvedge Denim Jacket",
+    "slug": "classic-selvedge-denim-jacket",
+    "description": "13.5oz organic cotton selvedge denim trucker jacket with copper rivets, tailored cuffs, and deep interior slip pockets for year-round layering.",
+    "price": 3499,
+    "stock": 14,
+    "category": "Fashion",
+    "subCategory": "Outerwear",
+    "brand": "NordicThread",
+    "images": [
+      "/images/products/denim-1.svg",
+      "/images/products/denim-2.svg"
+    ],
+    "variants": [
+      { "label": "M / Indigo Wash", "stock": 8 },
+      { "label": "L / Indigo Wash", "stock": 6 }
+    ],
+    "rating": 4.4,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": false,
+    "salesCount": 54
+  },
+  {
+    "name": "Lumina Minimalist Desk Lamp",
+    "slug": "lumina-minimalist-desk-lamp",
+    "description": "Anodized aluminum architectural desk lamp with stepless touch dimming, 2700K-6000K color temperature control, and flicker-free CRI 95+ illumination.",
+    "price": 2599,
+    "stock": 26,
+    "category": "Home & Living",
+    "subCategory": "Lighting",
+    "brand": "AtelierHome",
+    "images": [
+      "/images/products/lamp-1.svg",
+      "/images/products/lamp-2.svg"
+    ],
+    "variants": [
+      { "label": "Brushed Brass", "stock": 11 },
+      { "label": "Matte Black", "stock": 15 }
+    ],
+    "rating": 4.7,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": true,
+    "salesCount": 88
+  },
+  {
+    "name": "Barista Precision Pour-Over Kettle",
+    "slug": "barista-precision-pour-over-kettle",
+    "description": "Variable-temperature 900ml gooseneck electric kettle in surgical-grade stainless steel with hold mode, brew stopwatch, and balanced ergonomic handle.",
+    "price": 4199,
+    "stock": 9,
+    "category": "Home & Living",
+    "subCategory": "Kitchen",
+    "brand": "BrewCraft",
+    "images": [
+      "/images/products/kettle-1.svg",
+      "/images/products/kettle-2.svg"
+    ],
+    "variants": [
+      { "label": "Matte Black / Walnut", "stock": 5 },
+      { "label": "Brushed Steel", "stock": 4 }
+    ],
+    "rating": 4.9,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": false,
+    "salesCount": 103
+  },
+  {
+    "name": "Ceramic Matte Vase Duo",
+    "slug": "ceramic-matte-vase-duo",
+    "description": "Hand-finished stoneware sculptural vase set fired in warm terracotta and chalk white glazes. Waterproof interior ideal for fresh or dried botanicals.",
+    "price": 1499,
+    "stock": 40,
+    "category": "Home & Living",
+    "subCategory": "Decor",
+    "brand": "AtelierHome",
+    "images": [
+      "/images/products/vase-1.svg",
+      "/images/products/vase-2.svg"
+    ],
+    "variants": [
+      { "label": "Chalk & Terracotta", "stock": 25 },
+      { "label": "Sage & Sand", "stock": 15 }
+    ],
+    "rating": 4.5,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": false,
+    "salesCount": 62
+  },
+  {
+    "name": "ProGrip Adjustable Dumbbell Pair",
+    "slug": "progrip-adjustable-dumbbell-pair",
+    "description": "Space-saving dial-select dumbbell pair adjusting smoothly from 2kg to 20kg per hand with anti-slip knurled chrome grips and molded storage trays.",
+    "price": 6999,
+    "stock": 7,
+    "category": "Sports & Fitness",
+    "subCategory": "Training",
+    "brand": "IronPeak",
+    "images": [
+      "/images/products/dumbbell-1.svg",
+      "/images/products/dumbbell-2.svg"
+    ],
+    "variants": [
+      { "label": "2kg - 20kg Pair", "stock": 7 }
+    ],
+    "rating": 4.8,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": true,
+    "salesCount": 79
+  },
+  {
+    "name": "ZenFlow Natural Cork Yoga Mat",
+    "slug": "zenflow-natural-cork-yoga-mat",
+    "description": "5mm eco-certified natural cork top with high-density tree rubber base for superior wet grip, joint cushioning, and antimicrobial comfort.",
+    "price": 1899,
+    "stock": 48,
+    "category": "Sports & Fitness",
+    "subCategory": "Yoga & Recovery",
+    "brand": "ZenFlow",
+    "images": [
+      "/images/products/yogamat-1.svg",
+      "/images/products/yogamat-2.svg"
+    ],
+    "variants": [
+      { "label": "5mm / Natural Cork", "stock": 30 },
+      { "label": "6mm / Alignment Lines", "stock": 18 }
+    ],
+    "rating": 4.7,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": false,
+    "salesCount": 91
+  },
+  {
+    "name": "ThermoFlask Insulated Steel Bottle 1L",
+    "slug": "thermoflask-insulated-steel-bottle-1l",
+    "description": "Double-wall vacuum insulated 18/8 stainless steel flask keeping beverages icy cold for 24 hours or piping hot for 12 hours with leakproof chug cap.",
+    "price": 899,
+    "stock": 85,
+    "category": "Sports & Fitness",
+    "subCategory": "Hydration",
+    "brand": "PeakGear",
+    "images": [
+      "/images/products/flask-1.svg",
+      "/images/products/flask-2.svg"
+    ],
+    "variants": [
+      { "label": "1L / Cobalt Blue", "stock": 45 },
+      { "label": "1L / Matte Charcoal", "stock": 40 }
+    ],
+    "rating": 4.6,
+    "numReviews": 0,
+    "isActive": true,
+    "isFeatured": false,
+    "salesCount": 184
+  }
+]
