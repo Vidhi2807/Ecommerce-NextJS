@@ -3,49 +3,65 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { signOut } from "next-auth/react";
 import {
   Box,
+  Layers,
   LayoutDashboard,
+  LogOut,
+  Mail,
   Menu,
   MessageSquare,
   PackageCheck,
+  PlusCircle,
   Settings,
   Store,
   Users,
   X,
 } from "lucide-react";
+import { LuxoraLogo } from "@/components/ui/LuxoraLogo";
+import { useCartStore } from "@/lib/stores/cart.store";
+import { useWishlistStore } from "@/lib/stores/wishlist.store";
 
 const adminLinks = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/admin/products", label: "Products", icon: Box, exact: false },
+  { href: "/admin/products", label: "Products", icon: Box, exact: true },
+  { href: "/admin/products/new", label: "Add Product", icon: PlusCircle, exact: true },
+  { href: "/admin/categories", label: "Categories", icon: Layers, exact: false },
   { href: "/admin/orders", label: "Orders", icon: PackageCheck, exact: false },
   { href: "/admin/customers", label: "Customers", icon: Users, exact: false },
+  { href: "/admin/messages", label: "Messages", icon: Mail, exact: false },
   { href: "/admin/reviews", label: "Reviews", icon: MessageSquare, exact: false },
   { href: "/admin/settings", label: "Settings", icon: Settings, exact: false },
 ];
 
-export function AdminSidebar() {
+export function AdminSidebar({
+  adminName,
+  adminEmail,
+}: {
+  adminName: string;
+  adminEmail: string;
+}) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const clearCart = useCartStore((s) => s.clearCart);
+  const setSyncedUserId = useCartStore((s) => s.setSyncedUserId);
+  const clearWishlist = useWishlistStore((s) => s.clearWishlist);
+  const setWishlistSyncedUserId = useWishlistStore((s) => s.setSyncedUserId);
+
+  const handleSignOut = async () => {
+    clearCart();
+    setSyncedUserId(null);
+    clearWishlist();
+    setWishlistSyncedUserId(null);
+    await signOut({ callbackUrl: "/login" });
+  };
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-[#171717] p-6 text-[#F7F5F0]">
-      <div className="space-y-9">
+    <div className="flex h-full flex-col justify-between bg-[#171717] p-6 text-[#F7F5F0] overflow-y-auto">
+      <div className="space-y-7">
         <div className="flex items-center justify-between">
-          <Link href="/admin" className="flex items-center gap-3">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FF623D] text-xs font-black text-white">
-              L
-            </span>
-            <div>
-              <span className="block text-sm font-extrabold tracking-[0.2em] text-white leading-none">
-                LUXORA
-              </span>
-              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#77736D]">
-                Admin Studio
-              </span>
-            </div>
-          </Link>
+          <LuxoraLogo href="/admin" tone="light" subtitle="Admin Studio" />
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
@@ -56,7 +72,7 @@ export function AdminSidebar() {
           </button>
         </div>
 
-        <nav className="space-y-1.5">
+        <nav className="space-y-1">
           {adminLinks.map((item) => {
             const Icon = item.icon;
             const active = item.exact
@@ -68,7 +84,7 @@ export function AdminSidebar() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-colors ${
+                className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${
                   active
                     ? "bg-[#FF623D] text-white"
                     : "text-[#A39E96] hover:bg-white/5 hover:text-white"
@@ -82,33 +98,39 @@ export function AdminSidebar() {
         </nav>
       </div>
 
-      <div className="space-y-3 border-t border-white/10 pt-5">
+      <div className="mt-6 space-y-2.5 border-t border-white/10 pt-5">
         <div className="rounded-2xl bg-white/5 p-3.5">
-          <p className="text-xs font-bold text-white">Studio Director</p>
-          <p className="text-[11px] text-[#77736D]">concierge@luxora.studio</p>
+          <p className="truncate text-xs font-bold text-white">{adminName}</p>
+          <p className="truncate text-[11px] text-[#A39E96]">{adminEmail}</p>
         </div>
 
         <Link
           href="/"
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-[#FF623D] hover:bg-[#FF623D]"
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-white/15 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-[#FF623D] hover:bg-[#FF623D]"
         >
           <Store className="h-3.5 w-3.5" />
           Storefront
         </Link>
+
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#E9E7E1] transition-colors hover:bg-white/15"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Sign Out
+        </button>
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Mobile Header */}
       <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/10 bg-[#171717] px-4 text-white lg:hidden">
-        <Link href="/admin" className="flex items-center gap-2 text-xs font-extrabold tracking-[0.2em]">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FF623D] text-[10px] font-black">
-            L
-          </span>
-          LUXORA ADMIN
-        </Link>
+        <LuxoraLogo href="/admin" tone="light" compact />
+        <span className="text-xs font-bold tracking-[0.18em] uppercase text-[#F7F5F0]">
+          Admin Studio
+        </span>
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
@@ -119,28 +141,16 @@ export function AdminSidebar() {
         </button>
       </div>
 
-      {/* Mobile Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 flex lg:hidden">
-            <motion.div
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", stiffness: 340, damping: 34 }}
-              className="relative z-10 w-72 max-w-[85vw]"
-            >
-              {navContent}
-            </motion.div>
-            <div
-              className="flex-1 bg-black/50 backdrop-blur-xs"
-              onClick={() => setMobileOpen(false)}
-            />
-          </div>
-        )}
-      </AnimatePresence>
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div className="relative z-10 w-72 max-w-[85vw]">{navContent}</div>
+          <div
+            className="flex-1 bg-black/50 backdrop-blur-xs"
+            onClick={() => setMobileOpen(false)}
+          />
+        </div>
+      )}
 
-      {/* Fixed Desktop Sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:w-64 lg:flex-col">
         {navContent}
       </aside>

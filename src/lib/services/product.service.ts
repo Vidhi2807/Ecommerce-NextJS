@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { connectToDatabase, isDatabaseConfigured } from "@/lib/mongodb";
+import Category from "@/models/Category";
 import Product, { type IProduct } from "@/models/Product";
 import Order from "@/models/Order";
 import Review from "@/models/Review";
@@ -223,52 +224,89 @@ export async function listProducts(filters: ProductQueryFilters = {}): Promise<P
 }
 
 export interface CategorySummary {
+  _id?: string;
   name: string;
   slug: string;
+  tagline?: string;
+  description?: string;
   productCount: number;
   image: string;
+  isActive?: boolean;
   subCategories: { name: string; slug: string; count: number }[];
 }
 
-export async function getCategoryTree(): Promise<CategorySummary[]> {
+export async function getCategoryTree(includeEmpty = false): Promise<CategorySummary[]> {
   if (!isDatabaseConfigured()) return [];
 
   await connectToDatabase();
-  const rows = await Product.aggregate([
-    { $match: { isActive: true } },
-    {
-      $group: {
-        _id: { category: "$category", subCategory: "$subCategory" },
-        count: { $sum: 1 },
-        sampleImage: { $first: { $arrayElemAt: ["$images", 0] } },
+  const [categoryDocs, rows] = await Promise.all([
+    Category.find({ isActive: true }).sort({ name: 1 }).lean(),
+    Product.aggregate([
+      { $match: { isActive: true } },
+      {
+        $group: {
+          _id: { category: "$category", subCategory: "$subCategory" },
+          count: { $sum: 1 },
+          sampleImage: { $first: { $arrayElemAt: ["$images", 0] } },
+        },
       },
-    },
-    { $sort: { "_id.category": 1, "_id.subCategory": 1 } },
+      { $sort: { "_id.category": 1, "_id.subCategory": 1 } },
+    ]),
   ]);
 
   const map = new Map<string, CategorySummary>();
-  for (const row of rows) {
-    const catName = String(row._id.category);
-    const subName = String(row._id.subCategory);
-    if (!map.has(catName)) {
-      map.set(catName, {
-        name: catName,
-        slug: slugify(catName),
-        productCount: 0,
-        image: String(row.sampleImage || ""),
-        subCategories: [],
-      });
-    }
-    const entry = map.get(catName)!;
-    entry.productCount += Number(row.count);
-    entry.subCategories.push({
-      name: subName,
-      slug: slugify(subName),
-      count: Number(row.count),
+
+  for (const catDoc of categoryDocs) {
+    map.set(catDoc.name.toLowerCase(), {
+      _id: catDoc._id.toString(),
+      name: catDoc.name,
+      slug: catDoc.slug || slugify(catDoc.name),
+      tagline: catDoc.tagline || "",
+      description: catDoc.description || "",
+      productCount: 0,
+      image: catDoc.image || "/images/product-placeholder.svg",
+      isActive: catDoc.isActive,
+      subCategories: (catDoc.subCategories || []).map((sub) => ({
+        name: sub,
+        slug: slugify(sub),
+        count: 0,
+      })),
     });
   }
 
-  return Array.from(map.values());
+  for (const row of rows) {
+    const catName = String(row._id.category);
+    const subName = String(row._id.subCategory);
+    const key = catName.toLowerCase();
+
+    if (!map.has(key)) {
+      map.set(key, {
+        name: catName,
+        slug: slugify(catName),
+        productCount: 0,
+        image: String(row.sampleImage || "/images/product-placeholder.svg"),
+        subCategories: [],
+      });
+    }
+
+    const entry = map.get(key)!;
+    entry.productCount += Number(row.count);
+    const existingSub = entry.subCategories.find(
+      (s) => s.name.toLowerCase() === subName.toLowerCase()
+    );
+    if (existingSub) {
+      existingSub.count += Number(row.count);
+    } else {
+      entry.subCategories.push({
+        name: subName,
+        slug: slugify(subName),
+        count: Number(row.count),
+      });
+    }
+  }
+
+  const list = Array.from(map.values());
+  return includeEmpty ? list : list.filter((c) => c.productCount > 0 || categoryDocs.length > 0);
 }
 
 export async function getHomeShowcaseData() {

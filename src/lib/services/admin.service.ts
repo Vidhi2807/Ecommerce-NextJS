@@ -1,5 +1,7 @@
 import { connectToDatabase, isDatabaseConfigured } from "@/lib/mongodb";
 import { getRevenueDateRanges } from "@/lib/date-ranges";
+import Category from "@/models/Category";
+import ContactMessage from "@/models/ContactMessage";
 import Order from "@/models/Order";
 import Product from "@/models/Product";
 import RevenueEntry from "@/models/RevenueEntry";
@@ -44,6 +46,7 @@ export async function getAdminDashboardStatsService() {
       catalog: {
         totalProducts: 0,
         activeProducts: 0,
+        totalCategories: 0,
         totalCustomers: 0,
         lowStockCount: 0,
         lowStockProducts: [],
@@ -57,6 +60,25 @@ export async function getAdminDashboardStatsService() {
         allTimeNet: 0,
         monthlySeries: [] as { label: string; revenue: number }[],
       },
+      messages: {
+        total: 0,
+        unread: 0,
+        recent: [] as {
+          _id: string;
+          name: string;
+          email: string;
+          topic: string;
+          message: string;
+          status: string;
+          createdAt: string;
+        }[],
+      },
+      recentCustomers: [] as {
+        _id: string;
+        name: string;
+        email: string;
+        createdAt: string;
+      }[],
       recentOrders: [],
     };
   }
@@ -73,6 +95,7 @@ export async function getAdminDashboardStatsService() {
     statusCountsRaw,
     totalProducts,
     activeProducts,
+    totalCategories,
     totalCustomers,
     lowStockDocs,
     topSellingDocs,
@@ -83,6 +106,10 @@ export async function getAdminDashboardStatsService() {
     allTimeRevenueRaw,
     monthlyRaw,
     recentOrdersRaw,
+    recentCustomersRaw,
+    totalMessages,
+    unreadMessages,
+    recentMessagesRaw,
   ] = await Promise.all([
     Order.aggregate([
       {
@@ -94,6 +121,7 @@ export async function getAdminDashboardStatsService() {
     ]),
     Product.countDocuments({}),
     Product.countDocuments({ isActive: true }),
+    Category.countDocuments({}),
     User.countDocuments({ role: "USER" }),
     Product.find({ isActive: true, stock: { $lte: LOW_STOCK_THRESHOLD } })
       .sort({ stock: 1 })
@@ -133,6 +161,14 @@ export async function getAdminDashboardStatsService() {
       .sort({ createdAt: -1 })
       .limit(6)
       .lean(),
+    User.find({ role: "USER" })
+      .select("name email createdAt")
+      .sort({ createdAt: -1 })
+      .limit(5)
+      .lean(),
+    ContactMessage.countDocuments({}),
+    ContactMessage.countDocuments({ status: "NEW" }),
+    ContactMessage.find({}).sort({ createdAt: -1 }).limit(5).lean(),
   ]);
 
   const statusMap = new Map<string, number>(
@@ -173,6 +209,7 @@ export async function getAdminDashboardStatsService() {
     catalog: {
       totalProducts,
       activeProducts,
+      totalCategories,
       totalCustomers,
       lowStockCount: lowStockDocs.length,
       lowStockProducts: lowStockDocs.map((p) =>
@@ -193,6 +230,25 @@ export async function getAdminDashboardStatsService() {
           : 0,
       monthlySeries,
     },
+    messages: {
+      total: totalMessages,
+      unread: unreadMessages,
+      recent: recentMessagesRaw.map((m) => ({
+        _id: m._id.toString(),
+        name: m.name,
+        email: m.email,
+        topic: m.topic,
+        message: m.message,
+        status: m.status,
+        createdAt: m.createdAt ? new Date(m.createdAt).toISOString() : new Date().toISOString(),
+      })),
+    },
+    recentCustomers: recentCustomersRaw.map((c) => ({
+      _id: c._id.toString(),
+      name: c.name,
+      email: c.email,
+      createdAt: c.createdAt ? new Date(c.createdAt).toISOString() : new Date().toISOString(),
+    })),
     recentOrders: recentOrdersRaw.map((o) =>
       serializeOrder(o as unknown as Record<string, unknown>)
     ),
@@ -319,4 +375,51 @@ export async function listAdminReviewsService(): Promise<AdminReviewItem[]> {
       user: usr ? { _id: String(usr._id), name: usr.name, email: usr.email } : null,
     };
   });
+}
+
+export interface AdminContactMessageItem {
+  _id: string;
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+  status: "NEW" | "READ" | "RESOLVED";
+  createdAt: string;
+}
+
+export async function listContactMessagesService(statusFilter?: string): Promise<AdminContactMessageItem[]> {
+  if (!isDatabaseConfigured()) return [];
+  await connectToDatabase();
+
+  const query: Record<string, unknown> = {};
+  if (statusFilter && statusFilter !== "ALL") {
+    query.status = statusFilter;
+  }
+
+  const docs = await ContactMessage.find(query).sort({ createdAt: -1 }).limit(100).lean();
+  return docs.map((m) => ({
+    _id: m._id.toString(),
+    name: m.name,
+    email: m.email,
+    topic: m.topic,
+    message: m.message,
+    status: m.status,
+    createdAt: m.createdAt ? new Date(m.createdAt).toISOString() : new Date().toISOString(),
+  }));
+}
+
+export async function listAllCategoriesService() {
+  if (!isDatabaseConfigured()) return [];
+  await connectToDatabase();
+  const docs = await Category.find({}).sort({ name: 1 }).lean();
+  return docs.map((c) => ({
+    _id: c._id.toString(),
+    name: c.name,
+    slug: c.slug,
+    tagline: c.tagline || "",
+    description: c.description || "",
+    image: c.image || "/images/product-placeholder.svg",
+    subCategories: c.subCategories || [],
+    isActive: c.isActive,
+  }));
 }

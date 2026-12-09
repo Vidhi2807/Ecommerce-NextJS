@@ -1,20 +1,29 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, Wallet } from "lucide-react";
-import { PageReveal } from "@/components/motion/LuxoraMotion";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useCartActions } from "@/hooks/useCartActions";
 import { calculateOrderTotals, formatCurrency, FREE_SHIPPING_THRESHOLD } from "@/lib/pricing";
 
 export default function CartPage() {
-  const { items, isHydrated, subtotal, updateQuantity, removeFromCart, clearCart } =
-    useCartActions();
+  const { status } = useSession();
+  const {
+    items,
+    isHydrated,
+    isSyncing,
+    subtotal,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+  } = useCartActions();
 
   const { shippingFee, total } = calculateOrderTotals(subtotal);
   const freeShippingRemaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
 
-  if (!isHydrated) {
+  if (!isHydrated || isSyncing) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="h-72 animate-pulse rounded-3xl bg-[#E9E7E1]" />
@@ -23,7 +32,7 @@ export default function CartPage() {
   }
 
   return (
-    <PageReveal className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="mb-10 flex flex-col gap-3 border-b border-[#E9E7E1] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF623D]">
@@ -50,13 +59,12 @@ export default function CartPage() {
         <EmptyState
           icon={ShoppingBag}
           title="Your shopping bag is empty"
-          description="Explore our curated collections across fashion, electronics, accessories, and home living."
+          description="Explore our curated collections across fashion, electronics, accessories, and home living. Guest bags sync automatically when you sign in."
           actionLabel="Explore Collection"
           actionHref="/products"
         />
       ) : (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Bag Items */}
           <div className="space-y-4 lg:col-span-8">
             {items.map((item) => (
               <div
@@ -66,12 +74,14 @@ export default function CartPage() {
                 <div className="flex items-center gap-4">
                   <Link
                     href={`/products/${item.productId}`}
-                    className="h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#F7F5F0]"
+                    className="relative h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#F7F5F0]"
                   >
-                    <img
-                      src={item.image}
+                    <Image
+                      src={item.image || "/images/luxora-icon.svg"}
                       alt={item.name}
-                      className="h-full w-full object-cover"
+                      fill
+                      sizes="80px"
+                      className="object-cover"
                     />
                   </Link>
                   <div className="min-w-0 space-y-1">
@@ -83,7 +93,8 @@ export default function CartPage() {
                     </Link>
                     {item.variant && (
                       <p className="text-xs text-[#77736D]">
-                        Edition: <span className="font-semibold text-[#171717]">{item.variant}</span>
+                        Edition:{" "}
+                        <span className="font-semibold text-[#171717]">{item.variant}</span>
                       </p>
                     )}
                     <p className="text-sm font-extrabold text-[#171717]">
@@ -140,14 +151,17 @@ export default function CartPage() {
             ))}
           </div>
 
-          {/* Summary */}
           <div className="lg:col-span-4">
             <div className="sticky top-28 rounded-3xl border border-[#E9E7E1] bg-white p-7 space-y-5">
               <h2 className="text-lg font-extrabold text-[#171717]">Order Summary</h2>
 
               {freeShippingRemaining > 0 ? (
                 <div className="rounded-2xl bg-[#F7F5F0] px-4 py-3 text-xs text-[#171717]">
-                  Add <strong className="text-[#FF623D]">{formatCurrency(freeShippingRemaining)}</strong> more for complimentary express delivery.
+                  Add{" "}
+                  <strong className="text-[#FF623D]">
+                    {formatCurrency(freeShippingRemaining)}
+                  </strong>{" "}
+                  more for complimentary express delivery.
                 </div>
               ) : (
                 <div className="rounded-2xl bg-[#171717] px-4 py-3 text-xs font-semibold text-[#F7F5F0]">
@@ -176,20 +190,35 @@ export default function CartPage() {
 
               <div className="flex items-center gap-2 rounded-2xl border border-[#E9E7E1] bg-[#F7F5F0] px-4 py-3 text-xs font-medium text-[#77736D]">
                 <Wallet className="h-4 w-4 shrink-0 text-[#FF623D]" />
-                <span>Cash on Delivery (COD) available at checkout</span>
+                <span>Cash on Delivery (COD) only</span>
               </div>
 
-              <Link
-                href="/checkout"
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#171717] px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#FF623D]"
-              >
-                Proceed to Checkout
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              {status === "authenticated" ? (
+                <Link
+                  href="/checkout"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#171717] px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#FF623D]"
+                >
+                  Proceed to Checkout
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              ) : (
+                <div className="space-y-2.5">
+                  <Link
+                    href="/login?callbackUrl=/checkout"
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#171717] px-6 py-4 text-xs font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#FF623D]"
+                  >
+                    Sign In to Checkout
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <p className="text-center text-xs text-[#77736D]">
+                    Your bag automatically merges with your account on sign in.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>
       )}
-    </PageReveal>
+    </div>
   );
 }

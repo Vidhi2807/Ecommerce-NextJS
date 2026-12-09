@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" fill="none">
+  <rect width="800" height="1000" fill="#F7F5F0"/>
+  <rect x="40" y="40" width="720" height="920" rx="32" fill="#FFFFFF" stroke="#E9E7E1" stroke-width="2"/>
+  <g transform="translate(340, 410)">
+    <rect width="120" height="120" rx="34" fill="#171717"/>
+    <path d="M38 30V78C38 84.6274 43.3726 90 50 90H82" stroke="#F7F5F0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M52 38C52 32.4772 56.4772 28 62 28C67.5228 28 72 32.4772 72 38" stroke="#F7F5F0" stroke-opacity="0.38" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M77 38L80.6 49.4L92 53L80.6 56.6L77 68L73.4 56.6L62 53L73.4 49.4L77 38Z" fill="#FF623D"/>
+  </g>
+  <text x="400" y="585" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="6" fill="#171717" text-anchor="middle">LUXORA</text>
+  <text x="400" y="618" font-family="Georgia, serif" font-size="15" font-style="italic" fill="#77736D" text-anchor="middle">Discover Your Everyday Luxury</text>
+</svg>

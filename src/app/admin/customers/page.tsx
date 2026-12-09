@@ -1,23 +1,19 @@
-"use client";
-
-import { useState } from "react";
+import Link from "next/link";
 import { Search } from "lucide-react";
 import { formatCurrency } from "@/lib/pricing";
-import { useAdminDemoStore } from "@/lib/stores/admin-demo.store";
+import { listAdminCustomersService } from "@/lib/services/admin.service";
 
-export default function AdminCustomersPage() {
-  const customers = useAdminDemoStore((s) => s.customers);
-  const [search, setSearch] = useState("");
+export const dynamic = "force-dynamic";
 
-  const filtered = customers.filter((c) => {
-    const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      c.name.toLowerCase().includes(q) ||
-      c.email.toLowerCase().includes(q) ||
-      c.city.toLowerCase().includes(q)
-    );
-  });
+type SearchParams = Promise<{ search?: string }>;
+
+export default async function AdminCustomersPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const sp = await searchParams;
+  const customers = await listAdminCustomersService(sp.search);
 
   return (
     <div className="space-y-6">
@@ -26,20 +22,28 @@ export default function AdminCustomersPage() {
           Clientele
         </p>
         <h1 className="mt-1 text-3xl font-extrabold text-[#171717]">
-          Customers ({filtered.length})
+          Registered Customers ({customers.length})
         </h1>
       </div>
 
-      <div className="relative max-w-md">
-        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77736D]" />
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search customer name, email, or city..."
-          className="w-full rounded-full border border-[#E9E7E1] bg-[#F7F5F0] py-2.5 pl-10 pr-4 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
-        />
-      </div>
+      <form className="flex max-w-md gap-2">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77736D]" />
+          <input
+            type="search"
+            name="search"
+            defaultValue={sp.search ?? ""}
+            placeholder="Search customer name or email..."
+            className="w-full rounded-full border border-[#E9E7E1] bg-[#F7F5F0] py-2.5 pl-10 pr-4 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
+          />
+        </div>
+        <button
+          type="submit"
+          className="rounded-full bg-[#171717] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#FF623D]"
+        >
+          Search
+        </button>
+      </form>
 
       <div className="overflow-hidden rounded-2xl border border-[#E9E7E1] bg-white">
         <div className="overflow-x-auto">
@@ -47,43 +51,59 @@ export default function AdminCustomersPage() {
             <thead className="border-b border-[#E9E7E1] bg-[#F7F5F0] text-[11px] font-bold uppercase tracking-wider text-[#77736D]">
               <tr>
                 <th className="px-4 py-3.5">Customer</th>
-                <th className="px-4 py-3.5">City</th>
-                <th className="px-4 py-3.5">Tier</th>
+                <th className="px-4 py-3.5">Joined</th>
                 <th className="px-4 py-3.5">Orders</th>
                 <th className="px-4 py-3.5">Lifetime Spend</th>
-                <th className="px-4 py-3.5">Joined</th>
+                <th className="px-4 py-3.5">Recent Order History</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E9E7E1]">
-              {filtered.map((cust) => (
-                <tr key={cust.id} className="hover:bg-[#F7F5F0]/50">
-                  <td className="px-4 py-3.5">
-                    <p className="font-bold text-[#171717]">{cust.name}</p>
-                    <p className="text-xs text-[#77736D]">{cust.email}</p>
+              {customers.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-12 text-center text-[#77736D]">
+                    No registered customers found yet.
                   </td>
-                  <td className="px-4 py-3.5 text-xs text-[#171717]">{cust.city}</td>
-                  <td className="px-4 py-3.5">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                        cust.tier === "VIP"
-                          ? "bg-[#FF623D] text-white"
-                          : cust.tier === "Regular"
-                          ? "bg-[#171717] text-white"
-                          : "bg-[#F7F5F0] text-[#171717]"
-                      }`}
-                    >
-                      {cust.tier}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3.5 text-xs font-bold text-[#171717]">
-                    {cust.totalOrders}
-                  </td>
-                  <td className="px-4 py-3.5 font-bold text-[#171717]">
-                    {formatCurrency(cust.totalSpent)}
-                  </td>
-                  <td className="px-4 py-3.5 text-xs text-[#77736D]">{cust.joinedAt}</td>
                 </tr>
-              ))}
+              ) : (
+                customers.map((cust) => (
+                  <tr key={cust._id} className="hover:bg-[#F7F5F0]/50">
+                    <td className="px-4 py-3.5">
+                      <p className="font-bold text-[#171717]">{cust.name}</p>
+                      <p className="text-xs text-[#77736D]">{cust.email}</p>
+                    </td>
+                    <td className="px-4 py-3.5 text-xs text-[#77736D]">
+                      {new Date(cust.createdAt).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </td>
+                    <td className="px-4 py-3.5 text-xs font-bold text-[#171717]">
+                      {cust.orderCount}
+                    </td>
+                    <td className="px-4 py-3.5 font-bold text-[#171717]">
+                      {formatCurrency(cust.totalSpent)}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      {cust.recentOrders.length === 0 ? (
+                        <span className="text-xs text-[#77736D]">No orders</span>
+                      ) : (
+                        <div className="flex flex-wrap gap-1.5">
+                          {cust.recentOrders.map((ord) => (
+                            <Link
+                              key={ord._id}
+                              href={`/admin/orders/${ord._id}`}
+                              className="rounded-full border border-[#E9E7E1] bg-[#F7F5F0] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#171717] hover:border-[#FF623D] hover:text-[#FF623D]"
+                            >
+                              {ord.orderNumber}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

@@ -1,16 +1,5 @@
-import { Suspense } from "react";
-import { ShopView } from "@/components/store/ShopView";
+import ProductsPage from "@/app/(store)/products/page";
 
-export default function ShopPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="h-96 animate-pulse rounded-3xl bg-[#E9E7E1]" />
-        </div>
-      }
-    >
-      <ShopView />
-    </Suspense>
-  );
-}
+export const revalidate = 60;
+
+export default ProductsPage;

@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertCircle, ArrowRight, Lock, Mail, User } from "lucide-react";
-import { loginWithCredentialsAction, registerUserAction } from "@/actions/auth.actions";
+import { registerUserAction } from "@/actions/auth.actions";
 import { useToast } from "@/components/ui/Toast";
 import { registerSchema, type RegisterInput } from "@/lib/validations/auth";
 
@@ -33,32 +33,25 @@ export function RegisterForm() {
       return;
     }
 
-    const signInRes = await loginWithCredentialsAction({
-      email: data.email,
-      password: data.password,
-    });
-
-    if (signInRes.success) {
-      showToast(`Welcome to LUXORA, ${data.name}!`, "success");
-      router.push(callbackUrl);
-      router.refresh();
-    } else {
-      showToast("Account created. Please sign in.", "success");
-      router.push("/login");
+    showToast("Account created! Please sign in to continue.", "success");
+    const nextQuery = new URLSearchParams({ registered: "1" });
+    if (callbackUrl && callbackUrl !== "/") {
+      nextQuery.set("callbackUrl", callbackUrl);
     }
+    router.push(`/login?${nextQuery.toString()}`);
   };
 
   return (
     <div className="rounded-[28px] border border-[#E9E7E1] bg-white p-8 sm:p-10 space-y-6">
       <div>
         <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF623D]">
-          Private Membership
+          Sign Up
         </p>
         <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#171717]">
           Create your account
         </h1>
         <p className="mt-1 text-sm text-[#77736D]">
-          Join LUXORA for curated launches and effortless COD checkout.
+          Join LUXORA for curated collections and seamless COD checkout.
         </p>
       </div>
 
@@ -155,7 +148,7 @@ export function RegisterForm() {
           disabled={isSubmitting}
           className="flex w-full items-center justify-center gap-2 rounded-full bg-[#171717] py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-white transition-colors hover:bg-[#FF623D] disabled:opacity-50"
         >
-          {isSubmitting ? "Creating Account..." : "Create Account"}
+          {isSubmitting ? "Creating Account..." : "Sign Up"}
           <ArrowRight className="h-4 w-4" />
         </button>
       </form>

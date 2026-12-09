@@ -5,12 +5,6 @@ export const { auth: middleware } = NextAuth(authConfig);
 
 export const config = {
   matcher: [
-    "/admin/:path*",
-    "/checkout/:path*",
-    "/orders/:path*",
-    "/order-success/:path*",
-    "/profile/:path*",
-    "/login",
-    "/register",
+    "/((?!api|_next/static|_next/image|images|icon\\.svg|favicon\\.ico).*)",
   ],
 };

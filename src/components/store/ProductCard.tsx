@@ -1,63 +1,67 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { Heart, Plus } from "lucide-react";
 import { RatingStars } from "@/components/ui/RatingStars";
-import { getDiscountPercent, type LuxoraProduct } from "@/data/products";
+import { SafeImage } from "@/components/ui/SafeImage";
+import { getDiscountPercent } from "@/data/products";
 import { useCartActions } from "@/hooks/useCartActions";
 import { useWishlistActions } from "@/hooks/useWishlistActions";
 import { formatCurrency } from "@/lib/pricing";
+import type { ProductDTO } from "@/types";
 
-export function ProductCard({ product }: { product: LuxoraProduct }) {
+export function ProductCard({ product }: { product: ProductDTO }) {
   const { addToCart } = useCartActions();
   const { isWishlisted, toggleWishlist } = useWishlistActions();
 
-  const saved = isWishlisted(product.id);
+  const saved = isWishlisted(product._id);
   const outOfStock = product.stock <= 0;
   const discount = getDiscountPercent(product.price, product.originalPrice);
   const defaultVariant = product.variants?.[0]?.label ?? "";
+  const variantStock =
+    product.variants?.[0]?.stock !== undefined
+      ? Math.min(product.stock, product.variants[0].stock)
+      : product.stock;
 
-  const handleQuickAdd = (e: React.MouseEvent) => {
+  const handleQuickAdd = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (outOfStock) return;
-    addToCart({
-      productId: product.id,
+    await addToCart({
+      productId: product._id,
       name: product.name,
-      image: product.images[0],
+      slug: product.slug,
+      image: product.images[0] || "/images/luxora-icon.svg",
       price: product.price,
-      stock: product.stock,
+      stock: variantStock > 0 ? variantStock : product.stock,
       variant: defaultVariant,
       quantity: 1,
       isActive: product.isActive,
     });
   };
 
-  const handleWishlist = (e: React.MouseEvent) => {
+  const handleWishlist = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    toggleWishlist(product.id, product.name);
+    await toggleWishlist(product._id, product.name);
   };
 
   return (
-    <motion.article
-      whileHover={{ y: -4 }}
-      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-[#E9E7E1] bg-white transition-shadow duration-300 hover:shadow-[0_18px_40px_-15px_rgba(23,23,23,0.12)]"
-    >
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#E9E7E1] bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-15px_rgba(23,23,23,0.12)]">
       <Link
-        href={`/products/${product.id}`}
+        href={`/products/${product._id}`}
         className="relative aspect-[4/5] w-full overflow-hidden bg-[#F7F5F0]"
       >
-        <img
-          src={product.images[0]}
+        <SafeImage
+          src={product.images[0] || "/images/product-placeholder.svg"}
           alt={product.name}
-          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
 
         {/* Top Badges */}
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        <div className="absolute left-3 top-3 z-10 flex flex-wrap gap-1.5">
           {discount > 0 && !outOfStock && (
             <span className="rounded-full bg-[#171717] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
               -{discount}%
@@ -80,7 +84,7 @@ export function ProductCard({ product }: { product: LuxoraProduct }) {
           type="button"
           onClick={handleWishlist}
           aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-          className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border transition-all ${
+          className={`absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border transition-all ${
             saved
               ? "border-[#FF623D] bg-[#FF623D] text-white"
               : "border-[#E9E7E1] bg-white/90 text-[#171717] backdrop-blur-xs hover:border-[#171717]"
@@ -89,8 +93,8 @@ export function ProductCard({ product }: { product: LuxoraProduct }) {
           <Heart className={`h-4 w-4 ${saved ? "fill-white" : ""}`} />
         </button>
 
-        {/* Quick Add Overlay */}
-        <div className="absolute inset-x-3 bottom-3 translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+        {/* Quick Add Hover Overlay */}
+        <div className="absolute inset-x-3 bottom-3 z-10 translate-y-2 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
           <button
             type="button"
             disabled={outOfStock}
@@ -105,12 +109,12 @@ export function ProductCard({ product }: { product: LuxoraProduct }) {
 
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#77736D]">
-          <span>{product.brand}</span>
-          <span>{product.category}</span>
+          <span className="truncate">{product.brand}</span>
+          <span className="truncate">{product.category}</span>
         </div>
 
         <Link
-          href={`/products/${product.id}`}
+          href={`/products/${product._id}`}
           className="mt-1.5 line-clamp-2 text-sm font-bold leading-snug text-[#171717] transition-colors group-hover:text-[#FF623D]"
         >
           {product.name}
@@ -142,6 +146,6 @@ export function ProductCard({ product }: { product: LuxoraProduct }) {
           </button>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }

@@ -28,10 +28,12 @@ function loadEnvFile(filePath: string) {
 loadEnvFile(path.resolve(process.cwd(), ".env.local"));
 loadEnvFile(path.resolve(process.cwd(), ".env"));
 
+import { LUXORA_CATEGORIES } from "../src/data/categories";
 import { LUXORA_PRODUCTS } from "../src/data/products";
 import { LUXORA_REVIEWS } from "../src/data/reviews";
 import { connectToDatabase } from "../src/lib/mongodb";
 import { slugify } from "../src/lib/services/product.service";
+import Category from "../src/models/Category";
 import Order from "../src/models/Order";
 import Product from "../src/models/Product";
 import RevenueEntry from "../src/models/RevenueEntry";
@@ -56,7 +58,7 @@ async function seed() {
   }
 
   await connectToDatabase();
-  console.log("Connected to MongoDB.");
+  console.log("Connected to MongoDB Atlas.");
 
   // 1. Seed initial ADMIN account idempotently
   let adminUser = await User.findOne({ email: adminEmail });
@@ -87,7 +89,28 @@ async function seed() {
     console.log(`Created sample customer user: ${demoCustomerEmail}`);
   }
 
-  // 3. Seed 24 LUXORA products idempotently
+  // 3. Seed 6 LUXORA categories idempotently
+  let catInserted = 0;
+  for (const cat of LUXORA_CATEGORIES) {
+    const existingCat = await Category.findOne({
+      $or: [{ slug: cat.slug }, { name: cat.name }],
+    });
+    if (!existingCat) {
+      await Category.create({
+        name: cat.name,
+        slug: cat.slug,
+        tagline: cat.tagline,
+        description: cat.description,
+        image: cat.image,
+        subCategories: cat.subCategories,
+        isActive: true,
+      });
+      catInserted += 1;
+    }
+  }
+  console.log(`Categories seeded. Newly inserted: ${catInserted}`);
+
+  // 4. Seed 36 LUXORA products idempotently
   let insertedCount = 0;
   let skippedCount = 0;
   const legacyIdToMongoProduct = new Map<string, mongoose.Types.ObjectId>();
@@ -133,7 +156,7 @@ async function seed() {
     `LUXORA catalog seed complete. Inserted: ${insertedCount}, Skipped existing: ${skippedCount}.`
   );
 
-  // 4. Seed initial sample delivered order + verified reviews only if no orders exist yet
+  // 5. Seed initial sample delivered order + verified reviews only if no orders exist yet
   const existingOrdersCount = await Order.countDocuments({});
   if (existingOrdersCount === 0 && demoCustomer) {
     const featuredProductIds = Array.from(legacyIdToMongoProduct.values()).slice(0, 3);

@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import {
+  ChevronRight,
   Heart,
   LogOut,
   Menu,
@@ -37,9 +38,46 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const profileDropdownRef = useRef<HTMLDivElement>(null);
 
+  const isAuthenticated = status === "authenticated" && Boolean(session?.user);
   const cartCount = isHydrated ? totalCount : 0;
   const wishlistCount = isHydrated ? productIds.length : 0;
+
+  useEffect(() => {
+    setProfileMenuOpen(false);
+    setMobileOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (
+        profileDropdownRef.current &&
+        !profileDropdownRef.current.contains(event.target as Node)
+      ) {
+        setProfileMenuOpen(false);
+      }
+    };
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setProfileMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [profileMenuOpen]);
 
   const navLinks = [
     { href: "/", label: "Home" },
@@ -58,17 +96,25 @@ export function Navbar() {
   };
 
   const handleLogout = async () => {
-    clearCart();
-    setSyncedUserId(null);
-    clearWishlist();
-    setWishlistSyncedUserId(null);
-    setMobileOpen(false);
-    await signOut({ callbackUrl: "/" });
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      clearCart();
+      setSyncedUserId(null);
+      clearWishlist();
+      setWishlistSyncedUserId(null);
+      setProfileMenuOpen(false);
+      setMobileOpen(false);
+      await signOut({ redirect: false });
+      router.replace("/login");
+      router.refresh();
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E9E7E1] bg-[#F7F5F0]/92 backdrop-blur-md">
-      {/* Editorial Announcement Strip */}
       <div className="bg-[#171717] px-4 py-1.5 text-center text-[11px] font-medium tracking-[0.16em] text-[#F7F5F0] uppercase">
         Discover Your Everyday Luxury • Complimentary Shipping Above ₹999
       </div>
@@ -76,7 +122,6 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <LuxoraLogo href="/" tone="dark" />
 
-        {/* Desktop Nav */}
         <nav className="hidden lg:flex items-center gap-7">
           {navLinks.map((link) => {
             const active =
@@ -102,7 +147,6 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right Icon Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
@@ -126,49 +170,121 @@ export function Navbar() {
             )}
           </Link>
 
-          {status === "authenticated" && session?.user ? (
-            <div className="hidden sm:flex items-center gap-1.5">
-              <Link
-                href="/profile"
-                aria-label="Profile"
-                title={session.user.name}
-                className="flex h-10 w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1]"
-              >
-                <User className="h-[18px] w-[18px]" />
-              </Link>
-              <Link
-                href="/orders"
-                aria-label="My Orders"
-                title="My Orders"
-                className="flex h-10 w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1]"
-              >
-                <Package className="h-[18px] w-[18px]" />
-              </Link>
-              {session.user.role === "ADMIN" && (
-                <Link
-                  href="/admin"
-                  title="Admin Studio"
-                  className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-[#E9E7E1] bg-white px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#171717] transition-colors hover:border-[#171717]"
-                >
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#FF623D]" />
-                  Admin
-                </Link>
-              )}
+          {isAuthenticated && session?.user ? (
+            <div className="relative" ref={profileDropdownRef}>
               <button
                 type="button"
-                onClick={handleLogout}
-                aria-label="Logout"
-                title="Sign out"
-                className="flex h-10 w-10 items-center justify-center rounded-full text-[#77736D] transition-colors hover:bg-[#E9E7E1] hover:text-[#FF623D]"
+                onClick={() => setProfileMenuOpen((prev) => !prev)}
+                aria-label="Account menu"
+                aria-expanded={profileMenuOpen}
+                aria-haspopup="menu"
+                title={session.user.name || session.user.email || "Account"}
+                className={`relative flex h-10 w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1] ${
+                  profileMenuOpen ? "bg-[#E9E7E1]" : ""
+                }`}
               >
-                <LogOut className="h-[18px] w-[18px]" />
+                <User className="h-[18px] w-[18px]" />
+                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#FF623D] ring-2 ring-[#F7F5F0]" />
               </button>
+
+              {profileMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Account options"
+                  className="absolute right-0 mt-2.5 z-50 w-64 max-w-[calc(100vw-2rem)] origin-top-right rounded-2xl border border-[#E9E7E1] bg-white p-2 shadow-[0_18px_40px_-15px_rgba(23,23,23,0.18)]"
+                >
+                  <div className="mb-1 border-b border-[#E9E7E1] px-3 py-2.5">
+                    <p className="truncate text-sm font-bold text-[#171717]">
+                      {session.user.name || "LUXORA Member"}
+                    </p>
+                    <p className="truncate text-xs text-[#77736D]">
+                      {session.user.email}
+                    </p>
+                  </div>
+
+                  <div className="space-y-0.5 py-1">
+                    <Link
+                      href="/profile"
+                      role="menuitem"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-[#171717] transition-colors hover:bg-[#F7F5F0] hover:text-[#FF623D]"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <User className="h-4 w-4 text-[#77736D]" />
+                        My Account
+                      </span>
+                      <ChevronRight className="h-3.5 w-3.5 text-[#77736D]" />
+                    </Link>
+
+                    <Link
+                      href="/orders"
+                      role="menuitem"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-[#171717] transition-colors hover:bg-[#F7F5F0] hover:text-[#FF623D]"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Package className="h-4 w-4 text-[#77736D]" />
+                        My Orders
+                      </span>
+                      <ChevronRight className="h-3.5 w-3.5 text-[#77736D]" />
+                    </Link>
+
+                    <Link
+                      href="/wishlist"
+                      role="menuitem"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-[#171717] transition-colors hover:bg-[#F7F5F0] hover:text-[#FF623D]"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Heart className="h-4 w-4 text-[#77736D]" />
+                        Wishlist
+                      </span>
+                      {wishlistCount > 0 ? (
+                        <span className="rounded-full bg-[#F7F5F0] px-2 py-0.5 text-[11px] font-bold text-[#171717]">
+                          {wishlistCount}
+                        </span>
+                      ) : (
+                        <ChevronRight className="h-3.5 w-3.5 text-[#77736D]" />
+                      )}
+                    </Link>
+
+                    {session.user.role === "ADMIN" && (
+                      <Link
+                        href="/admin"
+                        role="menuitem"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold text-[#171717] transition-colors hover:bg-[#F7F5F0] hover:text-[#FF623D]"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <ShieldCheck className="h-4 w-4 text-[#FF623D]" />
+                          Admin Studio
+                        </span>
+                        <ChevronRight className="h-3.5 w-3.5 text-[#77736D]" />
+                      </Link>
+                    )}
+                  </div>
+
+                  <div className="mt-1 border-t border-[#E9E7E1] pt-1">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handleLogout}
+                      disabled={isLoggingOut}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#FF623D] transition-colors hover:bg-[#FF623D]/10 disabled:opacity-50"
+                    >
+                      <LogOut className="h-4 w-4" />
+                      {isLoggingOut ? "Signing out..." : "Logout"}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <Link
               href="/login"
               aria-label="Sign in"
-              className="hidden sm:flex h-10 w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1]"
+              title="Sign in"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1]"
             >
               <User className="h-[18px] w-[18px]" />
             </Link>
@@ -198,7 +314,6 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Expandable Search Bar */}
       {searchOpen && (
         <div className="border-t border-[#E9E7E1] bg-white">
           <form
@@ -211,7 +326,7 @@ export function Navbar() {
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search wool coats, ANC headphones, stoneware, leather..."
+              placeholder="Search shirts, headphones, ceramic vases, leather..."
               className="flex-1 bg-transparent text-sm text-[#171717] placeholder:text-[#77736D] focus:outline-none"
             />
             <button
@@ -232,7 +347,6 @@ export function Navbar() {
         </div>
       )}
 
-      {/* Mobile Menu Drawer */}
       {mobileOpen && (
         <div className="border-t border-[#E9E7E1] bg-white px-4 py-5 lg:hidden space-y-4">
           <form onSubmit={handleSearchSubmit} className="relative">
@@ -264,14 +378,14 @@ export function Navbar() {
             >
               Contact
             </Link>
-            {status === "authenticated" && session?.user && (
+            {isAuthenticated && session?.user && (
               <>
                 <Link
                   href="/profile"
                   onClick={() => setMobileOpen(false)}
                   className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#171717] hover:bg-[#F7F5F0]"
                 >
-                  My Profile
+                  My Account
                 </Link>
                 <Link
                   href="/orders"
@@ -279,6 +393,13 @@ export function Navbar() {
                   className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#171717] hover:bg-[#F7F5F0]"
                 >
                   My Orders
+                </Link>
+                <Link
+                  href="/wishlist"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#171717] hover:bg-[#F7F5F0]"
+                >
+                  Wishlist
                 </Link>
                 {session.user.role === "ADMIN" && (
                   <Link
@@ -293,17 +414,23 @@ export function Navbar() {
             )}
           </div>
 
-          {status === "authenticated" && session?.user ? (
-            <div className="flex items-center justify-between border-t border-[#E9E7E1] pt-4">
-              <span className="truncate text-xs font-medium text-[#77736D]">
-                {session.user.email}
-              </span>
+          {isAuthenticated && session?.user ? (
+            <div className="flex items-center justify-between gap-3 border-t border-[#E9E7E1] pt-4">
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold text-[#171717]">
+                  {session.user.name || "LUXORA Member"}
+                </p>
+                <p className="truncate text-[11px] text-[#77736D]">
+                  {session.user.email}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-full bg-[#171717] px-4 py-2 text-xs font-bold text-white"
+                disabled={isLoggingOut}
+                className="shrink-0 rounded-full bg-[#171717] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#FF623D] disabled:opacity-50"
               >
-                Logout
+                {isLoggingOut ? "Signing out..." : "Logout"}
               </button>
             </div>
           ) : (
@@ -320,7 +447,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="rounded-full bg-[#171717] py-2.5 text-center text-xs font-bold uppercase tracking-wider text-white"
               >
-                Join Luxora
+                Sign Up
               </Link>
             </div>
           )}

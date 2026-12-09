@@ -113,5 +113,5 @@ export async function loginWithGoogleAction(redirectTo = "/") {
 }
 
 export async function logoutAction() {
-  await signOut({ redirectTo: "/" });
+  await signOut({ redirectTo: "/login" });
 }

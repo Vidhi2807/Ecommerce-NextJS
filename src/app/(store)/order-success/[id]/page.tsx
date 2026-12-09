@@ -1,23 +1,34 @@
-"use client";
-
-import { use } from "react";
 import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import { ArrowRight, CheckCircle2, Package } from "lucide-react";
-import { PageReveal } from "@/components/motion/LuxoraMotion";
+import { getSessionUser } from "@/lib/auth-helpers";
 import { formatCurrency } from "@/lib/pricing";
-import { useAdminDemoStore } from "@/lib/stores/admin-demo.store";
+import { getOrderByIdForActorService } from "@/lib/services/order.service";
 
-export default function OrderSuccessPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = use(params);
-  const orders = useAdminDemoStore((s) => s.orders);
-  const order = orders.find((o) => o.id === id) ?? orders[0];
+export const dynamic = "force-dynamic";
+
+type Params = Promise<{ id: string }>;
+
+export default async function OrderSuccessPage({ params }: { params: Params }) {
+  const user = await getSessionUser();
+  if (!user) redirect("/login");
+
+  const { id } = await params;
+  let order = null;
+  try {
+    order = await getOrderByIdForActorService(
+      id,
+      user.id,
+      user.role === "ADMIN" ? "ADMIN" : "USER"
+    );
+  } catch {
+    notFound();
+  }
+
+  if (!order) notFound();
 
   return (
-    <PageReveal className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="rounded-[28px] border border-[#E9E7E1] bg-white p-8 sm:p-12 text-center space-y-6">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FF623D]/15 text-[#FF623D]">
           <CheckCircle2 className="h-9 w-9" />
@@ -30,41 +41,40 @@ export default function OrderSuccessPage({
           <h1 className="mt-1.5 text-3xl font-extrabold text-[#171717]">
             Thank you for choosing LUXORA.
           </h1>
-          {order && (
-            <p className="mt-2 text-sm text-[#77736D]">
-              Order <strong className="font-mono text-[#171717]">{order.orderNumber}</strong> is now queued for studio dispatch.
-            </p>
-          )}
+          <p className="mt-2 text-sm text-[#77736D]">
+            Order{" "}
+            <strong className="font-mono text-[#171717]">{order.orderNumber}</strong> is now queued for Cash on Delivery dispatch.
+          </p>
         </div>
 
-        {order && (
-          <div className="rounded-2xl border border-[#E9E7E1] bg-[#F7F5F0] p-5 text-left text-sm space-y-2.5">
-            <div className="flex justify-between">
-              <span className="text-[#77736D]">Recipient</span>
-              <span className="font-bold text-[#171717]">{order.customerName}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#77736D]">Destination</span>
-              <span className="font-medium text-[#171717]">{order.city}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#77736D]">Payment</span>
-              <span className="font-medium text-[#171717]">Cash on Delivery (COD)</span>
-            </div>
-            <div className="flex justify-between border-t border-[#E9E7E1] pt-2.5 text-base font-extrabold text-[#171717]">
-              <span>Total</span>
-              <span>{formatCurrency(order.amount)}</span>
-            </div>
+        <div className="rounded-2xl border border-[#E9E7E1] bg-[#F7F5F0] p-5 text-left text-sm space-y-2.5">
+          <div className="flex justify-between">
+            <span className="text-[#77736D]">Status</span>
+            <span className="font-bold text-[#FF623D]">{order.status}</span>
           </div>
-        )}
+          <div className="flex justify-between">
+            <span className="text-[#77736D]">Deliver To</span>
+            <span className="font-semibold text-[#171717]">
+              {order.shippingAddress.fullName}, {order.shippingAddress.city}
+            </span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-[#77736D]">Payment</span>
+            <span className="font-medium text-[#171717]">Cash on Delivery (COD)</span>
+          </div>
+          <div className="flex justify-between border-t border-[#E9E7E1] pt-2.5 text-base font-extrabold text-[#171717]">
+            <span>Total Payable</span>
+            <span>{formatCurrency(order.total)}</span>
+          </div>
+        </div>
 
         <div className="flex flex-col justify-center gap-3 sm:flex-row">
           <Link
-            href="/orders"
+            href={`/orders/${order._id}`}
             className="inline-flex items-center justify-center gap-2 rounded-full bg-[#171717] px-7 py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#FF623D] transition-colors"
           >
             <Package className="h-4 w-4" />
-            View My Orders
+            View Order Details
           </Link>
           <Link
             href="/products"
@@ -75,6 +85,6 @@ export default function OrderSuccessPage({
           </Link>
         </div>
       </div>
-    </PageReveal>
+    </div>
   );
 }

@@ -21,6 +21,17 @@ export function isDatabaseConfigured(): boolean {
   return Boolean(uri && (uri.startsWith("mongodb://") || uri.startsWith("mongodb+srv://")));
 }
 
+function resolveDbName(uri: string): string | undefined {
+  try {
+    const normalized = uri.replace(/^mongodb\+srv:\/\//, "https://").replace(/^mongodb:\/\//, "http://");
+    const parsed = new URL(normalized);
+    const pathname = parsed.pathname.replace(/^\/+/, "");
+    return pathname ? undefined : "luxora";
+  } catch {
+    return "luxora";
+  }
+}
+
 export async function connectToDatabase(): Promise<typeof mongoose> {
   if (cached.conn) {
     return cached.conn;
@@ -34,10 +45,12 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
   }
 
   if (!cached.promise) {
+    const defaultDbName = resolveDbName(uri);
     cached.promise = mongoose
       .connect(uri, {
         bufferCommands: false,
         maxPoolSize: 10,
+        ...(defaultDbName ? { dbName: defaultDbName } : {}),
       })
       .then((m) => m);
   }

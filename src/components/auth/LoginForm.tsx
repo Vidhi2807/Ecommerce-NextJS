@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { signIn } from "next-auth/react";
-import { AlertCircle, ArrowRight, Lock, Mail } from "lucide-react";
+import { signIn, useSession } from "next-auth/react";
+import { AlertCircle, ArrowRight, CheckCircle2, Lock, Mail } from "lucide-react";
 import { loginWithCredentialsAction } from "@/actions/auth.actions";
 import { useToast } from "@/components/ui/Toast";
 import { loginSchema, type LoginInput } from "@/lib/validations/auth";
@@ -14,7 +14,9 @@ import { loginSchema, type LoginInput } from "@/lib/validations/auth";
 export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { update: updateSession } = useSession();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
+  const registered = searchParams.get("registered") === "1";
   const { showToast } = useToast();
 
   const [serverError, setServerError] = useState<string | null>(null);
@@ -36,8 +38,28 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
       return;
     }
 
-    showToast("Signed in! Syncing your bag...", "success");
-    router.push(callbackUrl);
+    await updateSession();
+    showToast("Signed in! Redirecting to LUXORA...", "success");
+    let destination = "/";
+    if (callbackUrl) {
+      if (callbackUrl.startsWith("/") && callbackUrl !== "/login" && callbackUrl !== "/register") {
+        destination = callbackUrl;
+      } else if (typeof window !== "undefined") {
+        try {
+          const parsedUrl = new URL(callbackUrl, window.location.origin);
+          if (
+            parsedUrl.origin === window.location.origin &&
+            parsedUrl.pathname !== "/login" &&
+            parsedUrl.pathname !== "/register"
+          ) {
+            destination = `${parsedUrl.pathname}${parsedUrl.search}`;
+          }
+        } catch {
+          destination = "/";
+        }
+      }
+    }
+    router.replace(destination);
     router.refresh();
   };
 
@@ -54,12 +76,19 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
           Client Sign In
         </p>
         <h1 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#171717]">
-          Welcome back
+          Welcome to LUXORA
         </h1>
         <p className="mt-1 text-sm text-[#77736D]">
-          Sign in to sync your bag, track orders, and checkout securely.
+          Sign in to explore the collection, sync your bag, and manage orders.
         </p>
       </div>
+
+      {registered && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+          <span>Account created successfully! Please sign in with your email and password.</span>
+        </div>
+      )}
 
       {serverError && (
         <div className="flex items-start gap-2.5 rounded-2xl border border-[#FF623D]/40 bg-[#FF623D]/10 px-4 py-3 text-sm text-[#171717]">
@@ -167,8 +196,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
         <div className="rounded-2xl border border-dashed border-[#E9E7E1] bg-[#F7F5F0] px-4 py-3 text-center text-xs text-[#77736D]">
           Google Sign-In activates automatically once{" "}
           <code className="font-mono font-semibold text-[#171717]">AUTH_GOOGLE_ID</code> and{" "}
-          <code className="font-mono font-semibold text-[#171717]">AUTH_GOOGLE_SECRET</code> are configured in{" "}
-          <code className="font-mono font-semibold text-[#171717]">.env.local</code>.
+          <code className="font-mono font-semibold text-[#171717]">AUTH_GOOGLE_SECRET</code> are configured.
         </div>
       )}
 
@@ -180,7 +208,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
           }`}
           className="font-bold text-[#171717] hover:text-[#FF623D]"
         >
-          Create an account
+          Sign Up — Create an account
         </Link>
       </p>
     </div>

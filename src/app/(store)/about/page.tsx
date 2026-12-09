@@ -1,11 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Compass, Layers, Sparkles } from "lucide-react";
-import { FadeInSection } from "@/components/motion/LuxoraMotion";
 
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 space-y-20">
-      <FadeInSection className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-6">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF623D]">
             About LUXORA
@@ -20,24 +20,34 @@ export default function AboutPage() {
           <p className="text-base leading-relaxed text-[#77736D]">
             Founded on the belief that everyday tools and garments should age with grace, LUXORA curates tactile pieces across apparel, acoustics, leather goods, stoneware, botanicals, and daily carry.
           </p>
-          <Link
-            href="/products"
-            className="inline-flex items-center gap-2 rounded-full bg-[#171717] px-7 py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#FF623D] transition-colors"
-          >
-            Explore the Collection <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-2 rounded-full bg-[#171717] px-7 py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#FF623D] transition-colors"
+            >
+              Explore the Collection <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 rounded-full border border-[#E9E7E1] bg-white px-7 py-3.5 text-xs font-bold uppercase tracking-wider text-[#171717] hover:border-[#171717] transition-colors"
+            >
+              Contact Concierge
+            </Link>
+          </div>
         </div>
 
-        <div className="overflow-hidden rounded-[28px] border border-[#E9E7E1] lg:col-span-6">
-          <img
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] border border-[#E9E7E1] lg:col-span-6">
+          <Image
             src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=85"
-            alt="Luxora Design Studio"
-            className="aspect-[4/3] w-full object-cover"
+            alt="LUXORA Design Studio"
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover"
           />
         </div>
-      </FadeInSection>
+      </div>
 
-      <FadeInSection className="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {[
           {
             icon: Compass,
@@ -69,7 +79,7 @@ export default function AboutPage() {
             </div>
           );
         })}
-      </FadeInSection>
+      </div>
     </div>
   );
 }

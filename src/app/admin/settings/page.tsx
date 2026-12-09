@@ -1,28 +1,12 @@
-"use client";
+import { isGoogleAuthConfigured } from "@/auth";
+import { isDatabaseConfigured } from "@/lib/mongodb";
+import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE } from "@/lib/pricing";
 
-import { useState } from "react";
-import { RotateCcw, Save } from "lucide-react";
-import { useToast } from "@/components/ui/Toast";
-import { useAdminDemoStore } from "@/lib/stores/admin-demo.store";
+export const dynamic = "force-dynamic";
 
 export default function AdminSettingsPage() {
-  const { showToast } = useToast();
-  const resetDemoData = useAdminDemoStore((s) => s.resetDemoData);
-
-  const [storeName, setStoreName] = useState("LUXORA");
-  const [tagline, setTagline] = useState("Discover Your Everyday Luxury.");
-  const [supportEmail, setSupportEmail] = useState("concierge@luxora.studio");
-  const [freeShippingLimit, setFreeShippingLimit] = useState("999");
-
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
-    showToast("Studio preferences saved (Demo Preview).", "success");
-  };
-
-  const handleReset = () => {
-    resetDemoData();
-    showToast("All sample catalog, orders, and reviews restored.", "info");
-  };
+  const dbReady = isDatabaseConfigured();
+  const googleReady = isGoogleAuthConfigured();
 
   return (
     <div className="max-w-3xl space-y-8">
@@ -31,83 +15,42 @@ export default function AdminSettingsPage() {
           Configuration
         </p>
         <h1 className="mt-1 text-3xl font-extrabold text-[#171717]">
-          Studio Settings
+          LUXORA Studio Settings
         </h1>
       </div>
 
-      <form
-        onSubmit={handleSave}
-        className="rounded-3xl border border-[#E9E7E1] bg-white p-6 sm:p-8 space-y-5"
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="mb-1.5 block text-[11px] font-bold uppercase text-[#77736D]">
-              Brand Name
-            </label>
-            <input
-              type="text"
-              value={storeName}
-              onChange={(e) => setStoreName(e.target.value)}
-              className="w-full rounded-xl border border-[#E9E7E1] bg-[#F7F5F0] px-4 py-2.5 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
-            />
+      <div className="rounded-3xl border border-[#E9E7E1] bg-white p-6 sm:p-8 space-y-4">
+        <h2 className="text-base font-extrabold text-[#171717]">Platform Status</h2>
+        <dl className="divide-y divide-[#E9E7E1] text-sm">
+          <div className="flex justify-between py-3">
+            <dt className="text-[#77736D]">Brand</dt>
+            <dd className="font-bold text-[#171717]">LUXORA — Discover Your Everyday Luxury.</dd>
           </div>
-          <div>
-            <label className="mb-1.5 block text-[11px] font-bold uppercase text-[#77736D]">
-              Concierge Email
-            </label>
-            <input
-              type="email"
-              value={supportEmail}
-              onChange={(e) => setSupportEmail(e.target.value)}
-              className="w-full rounded-xl border border-[#E9E7E1] bg-[#F7F5F0] px-4 py-2.5 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
-            />
+          <div className="flex justify-between py-3">
+            <dt className="text-[#77736D]">MongoDB Atlas Connection</dt>
+            <dd className={`font-bold ${dbReady ? "text-emerald-700" : "text-[#FF623D]"}`}>
+              {dbReady ? "Configured" : "Pending MONGODB_URI"}
+            </dd>
           </div>
-          <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-[11px] font-bold uppercase text-[#77736D]">
-              Brand Tagline
-            </label>
-            <input
-              type="text"
-              value={tagline}
-              onChange={(e) => setTagline(e.target.value)}
-              className="w-full rounded-xl border border-[#E9E7E1] bg-[#F7F5F0] px-4 py-2.5 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
-            />
+          <div className="flex justify-between py-3">
+            <dt className="text-[#77736D]">Google OAuth Provider</dt>
+            <dd className={`font-bold ${googleReady ? "text-emerald-700" : "text-[#77736D]"}`}>
+              {googleReady ? "Enabled" : "Credentials Not Set"}
+            </dd>
           </div>
-          <div>
-            <label className="mb-1.5 block text-[11px] font-bold uppercase text-[#77736D]">
-              Free Shipping Threshold (₹)
-            </label>
-            <input
-              type="number"
-              value={freeShippingLimit}
-              onChange={(e) => setFreeShippingLimit(e.target.value)}
-              className="w-full rounded-xl border border-[#E9E7E1] bg-[#F7F5F0] px-4 py-2.5 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
-            />
+          <div className="flex justify-between py-3">
+            <dt className="text-[#77736D]">Payment Method</dt>
+            <dd className="font-bold text-[#171717]">Cash on Delivery (COD) Only</dd>
           </div>
-        </div>
-
-        <button
-          type="submit"
-          className="inline-flex items-center gap-2 rounded-full bg-[#171717] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#FF623D] transition-colors"
-        >
-          <Save className="h-4 w-4" /> Save Preferences
-        </button>
-      </form>
-
-      <div className="rounded-3xl border border-[#E9E7E1] bg-[#F7F5F0] p-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-base font-extrabold text-[#171717]">Reset Demo Data</h2>
-          <p className="text-xs text-[#77736D]">
-            Restore the initial 24 products, sample orders, customers, and reviews in localStorage.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={handleReset}
-          className="inline-flex items-center gap-2 self-start rounded-full border border-[#171717] bg-white px-5 py-2.5 text-xs font-bold text-[#171717] hover:bg-[#171717] hover:text-white transition-colors"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> Restore Defaults
-        </button>
+          <div className="flex justify-between py-3">
+            <dt className="text-[#77736D]">Free Shipping Threshold</dt>
+            <dd className="font-bold text-[#171717]">₹{FREE_SHIPPING_THRESHOLD}</dd>
+          </div>
+          <div className="flex justify-between py-3">
+            <dt className="text-[#77736D]">Standard Shipping Fee</dt>
+            <dd className="font-bold text-[#171717]">₹{STANDARD_SHIPPING_FEE}</dd>
+          </div>
+        </dl>
       </div>
     </div>
   );
