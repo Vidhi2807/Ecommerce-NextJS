@@ -106,10 +106,9 @@ export function Navbar() {
       setProfileMenuOpen(false);
       setMobileOpen(false);
       await signOut({ redirect: false });
-      router.replace("/login");
-      router.refresh();
-    } finally {
-      setIsLoggingOut(false);
+      window.location.replace("/login");
+    } catch {
+      window.location.replace("/login");
     }
   };
 
@@ -211,7 +210,7 @@ export function Navbar() {
                     >
                       <span className="flex items-center gap-2.5">
                         <User className="h-4 w-4 text-[#77736D]" />
-                        My Account
+                        My Profile
                       </span>
                       <ChevronRight className="h-3.5 w-3.5 text-[#77736D]" />
                     </Link>
@@ -385,7 +384,7 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#171717] hover:bg-[#F7F5F0]"
                 >
-                  My Account
+                  My Profile
                 </Link>
                 <Link
                   href="/orders"

@@ -54,7 +54,8 @@ export function AdminSidebar({
     setSyncedUserId(null);
     clearWishlist();
     setWishlistSyncedUserId(null);
-    await signOut({ callbackUrl: "/login" });
+    await signOut({ redirect: false });
+    window.location.replace("/login");
   };
 
   const navContent = (

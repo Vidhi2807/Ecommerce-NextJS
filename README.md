@@ -43,16 +43,27 @@ It pairs a warm editorial customer storefront (`#F7F5F0` / `#FFFFFF` / `#171717`
    npm install
    ```
 2. **Configure `.env.local`** (copy from `.env.example` and fill in your credentials):
-   - `MONGODB_URI` — MongoDB Atlas connection string.
-   - `AUTH_SECRET` — Generate with `npx auth secret`.
-   - `AUTH_URL` — `http://localhost:3000` (or production URL).
+   - `MONGODB_URI` — MongoDB Atlas connection string (targeting the `luxora` database).
+   - `AUTH_SECRET` — Generate with `npx auth secret` or `openssl rand -base64 32`.
+   - `AUTH_URL` — `http://localhost:3002` locally (or your `https://<project>.vercel.app` domain in Vercel).
    - `AUTH_GOOGLE_ID` & `AUTH_GOOGLE_SECRET` — Optional Google OAuth credentials.
    - `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` — Initial admin account credentials for seeding.
-3. **Seed MongoDB** (idempotent — inserts 24 LUXORA products, initial admin account, and sample verified order/reviews):
+   - `NEXT_PUBLIC_APP_NAME` — `LUXORA`
+   - `NEXT_PUBLIC_APP_URL` — `http://localhost:3002` locally (or your Vercel production URL).
+3. **Seed MongoDB** (idempotent — inserts 6 categories, 36 LUXORA products, initial admin account, and sample verified order/reviews):
    ```bash
    npm run seed
    ```
-4. **Run locally**:
+4. **Run locally** (`http://localhost:3002`):
    ```bash
    npm run dev
    ```
+
+---
+
+## Vercel Deployment Checklist
+
+1. Import the Git repository in Vercel (do **not** commit `.env.local`).
+2. Add the required environment variables in **Vercel → Project Settings → Environment Variables** (`MONGODB_URI`, `AUTH_SECRET`, `AUTH_URL`, `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_URL`, and optional `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET`).
+3. Ensure MongoDB Atlas **Network Access** permits serverless connections (`0.0.0.0/0`).
+4. Run `npm run seed` once against the target database before first launch if seeding a fresh cluster.
