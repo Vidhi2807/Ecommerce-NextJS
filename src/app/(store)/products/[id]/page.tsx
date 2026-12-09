@@ -86,7 +86,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
               You May Also Appreciate
             </h2>
           </div>
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {relatedProducts.map((item) => (
               <ProductCard key={item._id} product={item} />
             ))}

@@ -93,7 +93,7 @@ export default function WishlistPage() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
@@ -110,7 +110,7 @@ export default function WishlistPage() {
           actionHref="/products"
         />
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {products.map((product) => {
             const discount = getDiscountPercent(product.price, product.originalPrice);
             const outOfStock = product.stock <= 0;

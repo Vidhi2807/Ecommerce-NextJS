@@ -87,7 +87,7 @@ export default async function HomePage() {
             </div>
 
             {/* Bottom Statistics Row aligned with right hero image bottom */}
-            <div className="grid grid-cols-3 gap-6 border-t border-[#E9E7E1] pt-5 max-w-md">
+            <div className="grid grid-cols-3 gap-3 sm:gap-6 border-t border-[#E9E7E1] pt-5 max-w-md">
               <div>
                 <p className="text-xl font-extrabold text-[#171717]">36+</p>
                 <p className="text-xs text-[#77736D]">Curated Objects</p>
@@ -176,7 +176,7 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {displayCategories.map((cat) => (
             <Link
               key={cat.name}
@@ -228,7 +228,7 @@ export default async function HomePage() {
         </div>
 
         {featured.length > 0 ? (
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {featured.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}
@@ -267,7 +267,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             <Link
               href={`/products/${leadArrival._id}`}
-              className="group relative flex min-h-[440px] flex-col justify-end overflow-hidden rounded-3xl border border-[#E9E7E1] bg-[#171717] lg:col-span-6"
+              className="group relative flex min-h-[360px] sm:min-h-[440px] flex-col justify-end overflow-hidden rounded-3xl border border-[#E9E7E1] bg-[#171717] lg:col-span-6"
             >
               <SafeImage
                 src={leadArrival.images[0] || "/images/product-placeholder.svg"}
@@ -276,7 +276,7 @@ export default async function HomePage() {
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover opacity-85 transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="relative z-10 m-5 rounded-2xl bg-[#FFFFFF]/95 p-6 backdrop-blur-md">
+              <div className="relative z-10 m-4 sm:m-5 rounded-2xl bg-[#FFFFFF]/95 p-4 sm:p-6 backdrop-blur-md">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#FF623D]">
                     <Sparkles className="h-3.5 w-3.5" />
@@ -312,7 +312,7 @@ export default async function HomePage() {
               </div>
             </Link>
 
-            <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:col-span-6">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4 sm:gap-5 lg:col-span-6">
               {sideArrivals.map((item) => (
                 <Link
                   key={item._id}
@@ -365,7 +365,7 @@ export default async function HomePage() {
               className="object-cover"
             />
           </div>
-          <div className="flex flex-col justify-center space-y-6 p-8 sm:p-12 lg:col-span-5">
+          <div className="flex flex-col justify-center space-y-6 p-6 sm:p-12 lg:col-span-5">
             <span className="inline-block self-start rounded-full border border-[#FF623D]/40 bg-[#FF623D]/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#FF623D]">
               The Luxora Manifesto
             </span>
@@ -411,7 +411,7 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {bestSellers.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}
@@ -423,7 +423,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div
           id="newsletter"
-          className="flex flex-col items-start justify-between gap-8 rounded-[28px] border border-[#E9E7E1] bg-white p-8 sm:p-12 lg:flex-row lg:items-center"
+          className="flex flex-col items-start justify-between gap-8 rounded-[28px] border border-[#E9E7E1] bg-white p-6 sm:p-12 lg:flex-row lg:items-center"
         >
           <div className="max-w-lg space-y-2.5">
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF623D]">

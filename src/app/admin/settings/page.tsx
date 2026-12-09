@@ -22,31 +22,31 @@ export default function AdminSettingsPage() {
       <div className="rounded-3xl border border-[#E9E7E1] bg-white p-6 sm:p-8 space-y-4">
         <h2 className="text-base font-extrabold text-[#171717]">Platform Status</h2>
         <dl className="divide-y divide-[#E9E7E1] text-sm">
-          <div className="flex justify-between py-3">
+          <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
             <dt className="text-[#77736D]">Brand</dt>
             <dd className="font-bold text-[#171717]">LUXORA — Discover Your Everyday Luxury.</dd>
           </div>
-          <div className="flex justify-between py-3">
+          <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
             <dt className="text-[#77736D]">MongoDB Atlas Connection</dt>
             <dd className={`font-bold ${dbReady ? "text-emerald-700" : "text-[#FF623D]"}`}>
               {dbReady ? "Configured" : "Pending MONGODB_URI"}
             </dd>
           </div>
-          <div className="flex justify-between py-3">
+          <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
             <dt className="text-[#77736D]">Google OAuth Provider</dt>
             <dd className={`font-bold ${googleReady ? "text-emerald-700" : "text-[#77736D]"}`}>
               {googleReady ? "Enabled" : "Credentials Not Set"}
             </dd>
           </div>
-          <div className="flex justify-between py-3">
+          <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
             <dt className="text-[#77736D]">Payment Method</dt>
             <dd className="font-bold text-[#171717]">Cash on Delivery (COD) Only</dd>
           </div>
-          <div className="flex justify-between py-3">
+          <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
             <dt className="text-[#77736D]">Free Shipping Threshold</dt>
             <dd className="font-bold text-[#171717]">₹{FREE_SHIPPING_THRESHOLD}</dd>
           </div>
-          <div className="flex justify-between py-3">
+          <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
             <dt className="text-[#77736D]">Standard Shipping Fee</dt>
             <dd className="font-bold text-[#171717]">₹{STANDARD_SHIPPING_FEE}</dd>
           </div>

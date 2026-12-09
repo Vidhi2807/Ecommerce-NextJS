@@ -58,7 +58,7 @@ export default async function AdminDashboardPage() {
     { label: "Pending", value: stats.orders.pending, icon: Clock },
     { label: "Confirmed", value: stats.orders.confirmed, icon: CheckCircle2 },
     { label: "Shipped", value: stats.orders.shipped, icon: Truck },
-    { label: "Delivered", value: stats.orders.delivered, icon: CheckCircle2 },
+    { label: "Delivered (Completed)", value: stats.orders.delivered, icon: CheckCircle2 },
     { label: "Pending Returns", value: stats.orders.pendingReturns, icon: RotateCcw },
     { label: "Cancelled", value: stats.orders.cancelled, icon: XCircle },
     { label: "Rejected", value: stats.orders.rejected, icon: XCircle },
@@ -120,7 +120,7 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Revenue Window Breakdown */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { label: "Today's Revenue", val: stats.revenue.today },
           { label: "Yesterday's Revenue", val: stats.revenue.yesterday },
@@ -203,47 +203,78 @@ export default async function AdminDashboardPage() {
               No orders recorded yet.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-[#E9E7E1] text-[11px] font-bold uppercase text-[#77736D]">
-                    <th className="pb-3">Order ID</th>
-                    <th className="pb-3">Customer</th>
-                    <th className="pb-3">Total</th>
-                    <th className="pb-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E9E7E1]">
-                  {stats.recentOrders.map((order) => {
-                    const userName =
-                      typeof order.user === "object"
-                        ? order.user.name
-                        : order.shippingAddress.fullName;
-                    return (
-                      <tr key={order._id} className="hover:bg-[#F7F5F0]/50">
-                        <td className="py-3 font-mono text-xs font-bold">
-                          <Link
-                            href={`/admin/orders/${order._id}`}
-                            className="text-[#171717] hover:text-[#FF623D]"
-                          >
-                            {order.orderNumber}
-                          </Link>
-                        </td>
-                        <td className="py-3 text-xs font-medium text-[#171717]">
-                          {userName}
-                        </td>
-                        <td className="py-3 text-xs font-bold text-[#171717]">
+            <>
+              <div className="space-y-3 md:hidden">
+                {stats.recentOrders.map((order) => {
+                  const userName =
+                    typeof order.user === "object"
+                      ? order.user.name
+                      : order.shippingAddress.fullName;
+                  return (
+                    <Link
+                      key={order._id}
+                      href={`/admin/orders/${order._id}`}
+                      className="block rounded-xl border border-[#E9E7E1] bg-[#F7F5F0]/50 p-3.5 space-y-2 hover:border-[#171717]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-bold text-[#171717]">
+                          {order.orderNumber}
+                        </span>
+                        <OrderStatusBadge status={order.status} />
+                      </div>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="truncate text-[#77736D]">{userName}</span>
+                        <span className="font-bold text-[#171717]">
                           {formatCurrency(order.total)}
-                        </td>
-                        <td className="py-3">
-                          <OrderStatusBadge status={order.status} />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </span>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E9E7E1] text-[11px] font-bold uppercase text-[#77736D]">
+                      <th className="pb-3">Order ID</th>
+                      <th className="pb-3">Customer</th>
+                      <th className="pb-3">Total</th>
+                      <th className="pb-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E9E7E1]">
+                    {stats.recentOrders.map((order) => {
+                      const userName =
+                        typeof order.user === "object"
+                          ? order.user.name
+                          : order.shippingAddress.fullName;
+                      return (
+                        <tr key={order._id} className="hover:bg-[#F7F5F0]/50">
+                          <td className="py-3 font-mono text-xs font-bold">
+                            <Link
+                              href={`/admin/orders/${order._id}`}
+                              className="text-[#171717] hover:text-[#FF623D]"
+                            >
+                              {order.orderNumber}
+                            </Link>
+                          </td>
+                          <td className="py-3 text-xs font-medium text-[#171717]">
+                            {userName}
+                          </td>
+                          <td className="py-3 text-xs font-bold text-[#171717]">
+                            {formatCurrency(order.total)}
+                          </td>
+                          <td className="py-3">
+                            <OrderStatusBadge status={order.status} />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
 

@@ -18,10 +18,10 @@ export function LuxoraLogo({
   const subColor = isLight ? "text-[#A39E96]" : "text-[#77736D]";
 
   const content = (
-    <span className="inline-flex items-center gap-2.5 shrink-0">
+    <span className="inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0">
       <svg
         viewBox="0 0 48 48"
-        className="h-9 w-9 shrink-0"
+        className="h-8 w-8 sm:h-9 sm:w-9 shrink-0"
         fill="none"
         aria-hidden="true"
       >
@@ -54,13 +54,13 @@ export function LuxoraLogo({
       {!compact && (
         <span className="flex flex-col leading-none">
           <span
-            className={`text-lg font-extrabold tracking-[0.22em] ${wordColor}`}
+            className={`text-sm sm:text-lg font-extrabold tracking-[0.14em] sm:tracking-[0.22em] ${wordColor}`}
           >
             LUXORA
           </span>
           {subtitle && (
             <span
-              className={`mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] ${subColor}`}
+              className={`mt-1 text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] ${subColor}`}
             >
               {subtitle}
             </span>

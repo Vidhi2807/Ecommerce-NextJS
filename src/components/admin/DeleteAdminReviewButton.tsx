@@ -12,6 +12,11 @@ export function DeleteAdminReviewButton({ reviewId }: { reviewId: string }) {
   const [busy, setBusy] = useState(false);
 
   const handleDelete = async () => {
+    const confirmed = window.confirm(
+      "Remove this customer review? The product rating will be recalculated automatically."
+    );
+    if (!confirmed) return;
+
     setBusy(true);
     const res = await deleteReviewAction(reviewId);
     setBusy(false);

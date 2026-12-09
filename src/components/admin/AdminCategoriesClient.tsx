@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2 } from "lucide-react";
+import { Edit3, Plus, Trash2, X } from "lucide-react";
 import {
   createCategoryAction,
   deleteCategoryAction,
@@ -38,6 +38,51 @@ export function AdminCategoriesClient({
   );
   const [subCategoriesText, setSubCategoriesText] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const [editingCat, setEditingCat] = useState<CategoryRow | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editTagline, setEditTagline] = useState("");
+  const [editImage, setEditImage] = useState("");
+  const [editSubCategoriesText, setEditSubCategoriesText] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editBusy, setEditBusy] = useState(false);
+
+  const openEditModal = (cat: CategoryRow) => {
+    setEditingCat(cat);
+    setEditName(cat.name);
+    setEditTagline(cat.tagline);
+    setEditImage(cat.image);
+    setEditSubCategoriesText(cat.subCategories.join(", "));
+    setEditDescription(cat.description);
+  };
+
+  const handleUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingCat) return;
+    setEditBusy(true);
+    const subCategories = editSubCategoriesText
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const res = await updateCategoryAction(editingCat._id, {
+      name: editName,
+      tagline: editTagline,
+      image: editImage,
+      subCategories,
+      description: editDescription,
+    });
+    setEditBusy(false);
+
+    if (!res.success) {
+      showToast(res.error || "Failed to update category.", "error");
+      return;
+    }
+
+    showToast(`Updated "${editName}".`, "success");
+    setEditingCat(null);
+    router.refresh();
+  };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -201,17 +246,26 @@ export function AdminCategoriesClient({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => handleToggleActive(cat)}
-                className={`rounded-full px-3 py-1 text-xs font-bold ${
+                className={`rounded-full px-3 py-1.5 text-xs font-bold ${
                   cat.isActive
                     ? "bg-[#171717] text-white"
                     : "bg-[#E9E7E1] text-[#77736D]"
                 }`}
               >
                 {cat.isActive ? "Active" : "Hidden"}
+              </button>
+              <button
+                type="button"
+                onClick={() => openEditModal(cat)}
+                className="inline-flex items-center gap-1 rounded-full border border-[#E9E7E1] px-3 py-1.5 text-xs font-bold text-[#171717] hover:border-[#171717]"
+                aria-label={`Edit ${cat.name}`}
+              >
+                <Edit3 className="h-3.5 w-3.5" />
+                Edit
               </button>
               <button
                 type="button"
@@ -225,6 +279,102 @@ export function AdminCategoriesClient({
           </div>
         ))}
       </div>
+
+      {editingCat && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#E9E7E1] bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E9E7E1] pb-3">
+              <h3 className="text-base font-extrabold text-[#171717]">
+                Edit Category
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingCat(null)}
+                aria-label="Close edit category"
+                className="rounded-full p-1.5 text-[#77736D] hover:bg-[#F7F5F0] hover:text-[#171717]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdate} className="space-y-4">
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase text-[#77736D]">
+                  Category Name
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full rounded-xl border border-[#E9E7E1] bg-[#F7F5F0] px-4 py-2.5 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase text-[#77736D]">
+                  Tagline
+                </label>
+                <input
+                  type="text"
+                  value={editTagline}
+                  onChange={(e) => setEditTagline(e.target.value)}
+                  className="w-full rounded-xl border border-[#E9E7E1] bg-[#F7F5F0] px-4 py-2.5 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase text-[#77736D]">
+                  Image URL
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={editImage}
+                  onChange={(e) => setEditImage(e.target.value)}
+                  className="w-full rounded-xl border border-[#E9E7E1] bg-[#F7F5F0] px-4 py-2.5 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase text-[#77736D]">
+                  Subcategories (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  value={editSubCategoriesText}
+                  onChange={(e) => setEditSubCategoriesText(e.target.value)}
+                  className="w-full rounded-xl border border-[#E9E7E1] bg-[#F7F5F0] px-4 py-2.5 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase text-[#77736D]">
+                  Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  className="w-full rounded-xl border border-[#E9E7E1] bg-[#F7F5F0] px-4 py-2.5 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingCat(null)}
+                  className="rounded-full border border-[#E9E7E1] px-5 py-2.5 text-xs font-bold text-[#77736D] hover:text-[#171717]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={editBusy}
+                  className="rounded-full bg-[#171717] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#FF623D] disabled:opacity-50"
+                >
+                  {editBusy ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

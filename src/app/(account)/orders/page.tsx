@@ -84,10 +84,10 @@ export default async function MyOrdersPage({
           {orders.map((order) => (
             <div
               key={order._id}
-              className="rounded-3xl border border-[#E9E7E1] bg-white p-6 space-y-4"
+              className="rounded-3xl border border-[#E9E7E1] bg-white p-4 sm:p-6 space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E9E7E1] pb-4">
-                <div className="flex flex-wrap gap-6 text-sm">
+                <div className="flex flex-wrap gap-4 sm:gap-6 text-sm">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-wider text-[#77736D]">
                       Order ID

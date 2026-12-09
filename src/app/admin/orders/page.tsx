@@ -48,9 +48,9 @@ export default async function AdminOrdersPage({
         </h1>
       </div>
 
-      <form className="flex flex-wrap gap-2 max-w-lg">
+      <form className="flex flex-col gap-2 sm:flex-row max-w-lg">
         <input type="hidden" name="status" value={activeStatus} />
-        <div className="relative flex-1 min-w-[220px]">
+        <div className="relative w-full sm:flex-1 sm:min-w-[220px]">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77736D]" />
           <input
             type="search"
@@ -95,7 +95,79 @@ export default async function AdminOrdersPage({
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[#E9E7E1] bg-white">
+      {/* Mobile Order Cards */}
+      <div className="space-y-3 md:hidden">
+        {result.orders.length === 0 ? (
+          <div className="rounded-2xl border border-[#E9E7E1] bg-white px-4 py-10 text-center text-sm text-[#77736D]">
+            No {activeStatus === "ALL" ? "" : activeStatus.toLowerCase().replace("_", " ")}{" "}
+            orders found.{" "}
+            {activeStatus !== "ALL" && (
+              <Link
+                href={buildHref("ALL", 1)}
+                className="font-bold text-[#FF623D] hover:underline"
+              >
+                View all orders
+              </Link>
+            )}
+          </div>
+        ) : (
+          result.orders.map((order) => {
+            const customerName =
+              typeof order.user === "object"
+                ? order.user.name
+                : order.shippingAddress.fullName;
+            const customerEmail =
+              typeof order.user === "object" ? order.user.email : "";
+
+            return (
+              <div
+                key={order._id}
+                className="rounded-2xl border border-[#E9E7E1] bg-white p-4 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-extrabold text-[#171717]">
+                    {order.orderNumber}
+                  </span>
+                  <OrderStatusBadge status={order.status} />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-[#171717]">{customerName}</p>
+                  {customerEmail && (
+                    <p className="truncate text-xs text-[#77736D]">{customerEmail}</p>
+                  )}
+                </div>
+                <div className="flex items-center justify-between border-t border-[#E9E7E1] pt-3 text-xs">
+                  <div className="text-[#77736D]">
+                    <span>
+                      {new Date(order.createdAt).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
+                    <span className="mx-1.5">&bull;</span>
+                    <span>{order.items.reduce((s, i) => s + i.quantity, 0)} items</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-extrabold text-[#171717]">
+                      {formatCurrency(order.total)}
+                    </span>
+                    <Link
+                      href={`/admin/orders/${order._id}`}
+                      className="rounded-full bg-[#171717] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#FF623D] transition-colors"
+                    >
+                      Manage
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Orders Table */}
+      <div className="hidden md:block overflow-hidden rounded-2xl border border-[#E9E7E1] bg-white">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#E9E7E1] bg-[#F7F5F0] text-[11px] font-bold uppercase tracking-wider text-[#77736D]">

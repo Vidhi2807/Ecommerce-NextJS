@@ -107,8 +107,8 @@ export function ProductCard({ product }: { product: ProductDTO }) {
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#77736D]">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-[#77736D]">
           <span className="truncate">{product.brand}</span>
           <span className="truncate">{product.category}</span>
         </div>
@@ -124,13 +124,13 @@ export function ProductCard({ product }: { product: ProductDTO }) {
           <RatingStars rating={product.rating} numReviews={product.numReviews} />
         </div>
 
-        <div className="mt-auto flex items-baseline justify-between gap-2 pt-3.5">
-          <div className="flex items-baseline gap-2">
-            <span className="text-base font-extrabold text-[#171717]">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-2 pt-3">
+          <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 min-w-0">
+            <span className="text-sm sm:text-base font-extrabold text-[#171717]">
               {formatCurrency(product.price)}
             </span>
             {product.originalPrice > product.price && (
-              <span className="text-xs text-[#77736D] line-through">
+              <span className="text-[11px] sm:text-xs text-[#77736D] line-through">
                 {formatCurrency(product.originalPrice)}
               </span>
             )}
@@ -140,7 +140,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
             type="button"
             disabled={outOfStock}
             onClick={handleQuickAdd}
-            className="inline-flex lg:hidden items-center gap-1 rounded-full bg-[#171717] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#FF623D] disabled:bg-[#E9E7E1] disabled:text-[#77736D]"
+            className="inline-flex lg:hidden shrink-0 items-center justify-center rounded-full bg-[#171717] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#FF623D] disabled:bg-[#E9E7E1] disabled:text-[#77736D]"
           >
             {outOfStock ? "Sold Out" : "Add"}
           </button>

@@ -250,18 +250,18 @@ export function ProductForm({ initialProduct }: { initialProduct?: ProductDTO })
         <label className="block text-[11px] font-bold uppercase tracking-wider text-[#77736D]">
           Product Images
         </label>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <input
             type="text"
             value={newImageUrl}
             onChange={(e) => setNewImageUrl(e.target.value)}
             placeholder="https://images.unsplash.com/..."
-            className="flex-1 rounded-full border border-[#E9E7E1] bg-[#F7F5F0] px-4 py-2 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
+            className="w-full sm:flex-1 rounded-full border border-[#E9E7E1] bg-[#F7F5F0] px-4 py-2 text-sm focus:border-[#171717] focus:bg-white focus:outline-none"
           />
           <button
             type="button"
             onClick={handleAddImage}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#171717] px-5 py-2 text-xs font-bold text-white hover:bg-[#FF623D]"
+            className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#171717] px-5 py-2.5 sm:py-2 text-xs font-bold text-white hover:bg-[#FF623D]"
           >
             <Plus className="h-3.5 w-3.5" /> Add
           </button>

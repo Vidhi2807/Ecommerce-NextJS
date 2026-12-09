@@ -103,7 +103,7 @@ export default async function ProductsPage({
         <div className="lg:col-span-9 space-y-8">
           {result.products.length > 0 ? (
             <>
-              <div className="grid grid-cols-2 gap-4 sm:gap-6 xl:grid-cols-3">
+              <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4 sm:gap-6 xl:grid-cols-3">
                 {result.products.map((product) => (
                   <ProductCard key={product._id} product={product} />
                 ))}

@@ -114,11 +114,11 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E9E7E1] bg-[#F7F5F0]/92 backdrop-blur-md">
-      <div className="bg-[#171717] px-4 py-1.5 text-center text-[11px] font-medium tracking-[0.16em] text-[#F7F5F0] uppercase">
+      <div className="bg-[#171717] px-3 py-1.5 text-center text-[10px] sm:px-4 sm:text-[11px] font-medium tracking-[0.12em] sm:tracking-[0.16em] text-[#F7F5F0] uppercase">
         Discover Your Everyday Luxury • Complimentary Shipping Above ₹999
       </div>
 
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
         <LuxoraLogo href="/" tone="dark" />
 
         <nav className="hidden lg:flex items-center gap-7">
@@ -146,31 +146,31 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={() => setSearchOpen((v) => !v)}
             aria-label="Search products"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1]"
+            className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1]"
           >
-            <Search className="h-[18px] w-[18px]" />
+            <Search className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" />
           </button>
 
           <Link
             href="/wishlist"
             aria-label="Wishlist"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1]"
+            className="relative hidden min-[400px]:flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1]"
           >
-            <Heart className="h-[18px] w-[18px]" />
+            <Heart className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" />
             {wishlistCount > 0 && (
-              <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF623D] px-1 text-[10px] font-bold text-white">
+              <span className="absolute right-0.5 top-0.5 sm:right-1 sm:top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF623D] px-1 text-[10px] font-bold text-white">
                 {wishlistCount}
               </span>
             )}
           </Link>
 
           {isAuthenticated && session?.user ? (
-            <div className="relative" ref={profileDropdownRef}>
+            <div className="sm:relative" ref={profileDropdownRef}>
               <button
                 type="button"
                 onClick={() => setProfileMenuOpen((prev) => !prev)}
@@ -178,19 +178,19 @@ export function Navbar() {
                 aria-expanded={profileMenuOpen}
                 aria-haspopup="menu"
                 title={session.user.name || session.user.email || "Account"}
-                className={`relative flex h-10 w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1] ${
+                className={`relative flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1] ${
                   profileMenuOpen ? "bg-[#E9E7E1]" : ""
                 }`}
               >
-                <User className="h-[18px] w-[18px]" />
-                <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#FF623D] ring-2 ring-[#F7F5F0]" />
+                <User className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" />
+                <span className="absolute right-1 top-1 sm:right-2 sm:top-2 h-2 w-2 rounded-full bg-[#FF623D] ring-2 ring-[#F7F5F0]" />
               </button>
 
               {profileMenuOpen && (
                 <div
                   role="menu"
                   aria-label="Account options"
-                  className="absolute right-0 mt-2.5 z-50 w-64 max-w-[calc(100vw-2rem)] origin-top-right rounded-2xl border border-[#E9E7E1] bg-white p-2 shadow-[0_18px_40px_-15px_rgba(23,23,23,0.18)]"
+                  className="absolute inset-x-3 top-full mt-1 z-50 sm:inset-x-auto sm:right-0 sm:mt-2.5 sm:w-64 origin-top-right rounded-2xl border border-[#E9E7E1] bg-white p-2 shadow-[0_18px_40px_-15px_rgba(23,23,23,0.18)]"
                 >
                   <div className="mb-1 border-b border-[#E9E7E1] px-3 py-2.5">
                     <p className="truncate text-sm font-bold text-[#171717]">
@@ -256,7 +256,7 @@ export function Navbar() {
                       >
                         <span className="flex items-center gap-2.5">
                           <ShieldCheck className="h-4 w-4 text-[#FF623D]" />
-                          Admin Studio
+                          Admin Dashboard
                         </span>
                         <ChevronRight className="h-3.5 w-3.5 text-[#77736D]" />
                       </Link>
@@ -283,9 +283,9 @@ export function Navbar() {
               href="/login"
               aria-label="Sign in"
               title="Sign in"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1]"
+              className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full text-[#171717] transition-colors hover:bg-[#E9E7E1]"
             >
-              <User className="h-[18px] w-[18px]" />
+              <User className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" />
             </Link>
           )}
 
@@ -293,11 +293,11 @@ export function Navbar() {
             type="button"
             onClick={openDrawer}
             aria-label="Shopping Bag"
-            className="relative inline-flex h-10 items-center gap-2 rounded-full bg-[#171717] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#FF623D]"
+            className="relative inline-flex h-8 sm:h-10 items-center gap-1 sm:gap-2 rounded-full bg-[#171717] px-2 sm:px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#FF623D]"
           >
-            <ShoppingBag className="h-4 w-4" />
+            <ShoppingBag className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             <span className="hidden sm:inline uppercase tracking-wider">Bag</span>
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1 text-[11px] font-extrabold text-[#171717]">
+            <span className="flex h-4 min-w-4 sm:h-5 sm:min-w-5 items-center justify-center rounded-full bg-white px-1 text-[10px] sm:text-[11px] font-extrabold text-[#171717]">
               {cartCount}
             </span>
           </button>
@@ -305,7 +305,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E9E7E1] bg-white text-[#171717] lg:hidden"
+            className="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[#E9E7E1] bg-white text-[#171717] lg:hidden"
             aria-label="Toggle Menu"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -406,7 +406,7 @@ export function Navbar() {
                     onClick={() => setMobileOpen(false)}
                     className="rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#FF623D] hover:bg-[#F7F5F0]"
                   >
-                    Admin Studio
+                    Admin Dashboard
                   </Link>
                 )}
               </>

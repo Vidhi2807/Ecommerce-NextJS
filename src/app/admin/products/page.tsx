@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Edit3, Plus, Search } from "lucide-react";
 import { DeleteProductButton } from "@/components/admin/DeleteProductButton";
 import { QuickProductControls } from "@/components/admin/QuickProductControls";
+import { SafeImage } from "@/components/ui/SafeImage";
 import { formatCurrency } from "@/lib/pricing";
 import { listProducts } from "@/lib/services/product.service";
 
@@ -44,8 +44,8 @@ export default async function AdminProductsPage({
       </div>
 
       {/* Search & Category Filter */}
-      <form className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-[220px] max-w-sm">
+      <form className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div className="relative w-full sm:flex-1 sm:min-w-[220px] sm:max-w-sm">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#77736D]" />
           <input
             type="search"
@@ -75,8 +75,73 @@ export default async function AdminProductsPage({
         </button>
       </form>
 
-      {/* Table */}
-      <div className="overflow-hidden rounded-2xl border border-[#E9E7E1] bg-white">
+      {/* Mobile Product Cards */}
+      <div className="space-y-4 md:hidden">
+        {result.products.length === 0 ? (
+          <div className="rounded-2xl border border-[#E9E7E1] bg-white px-4 py-10 text-center text-sm text-[#77736D]">
+            No products found in MongoDB. Run <code className="font-mono">npm run seed</code> or add a product above.
+          </div>
+        ) : (
+          result.products.map((product) => (
+            <div
+              key={product._id}
+              className="rounded-2xl border border-[#E9E7E1] bg-white p-4 space-y-4"
+            >
+              <div className="flex items-start gap-3">
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#F7F5F0]">
+                  <SafeImage
+                    src={product.images[0] || "/images/product-placeholder.svg"}
+                    alt={product.name}
+                    fill
+                    sizes="56px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-extrabold text-[#171717]">{product.name}</p>
+                  <p className="text-xs text-[#77736D]">
+                    {product.brand} • {product.category}
+                  </p>
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <span className="text-sm font-extrabold text-[#171717]">
+                      {formatCurrency(product.price)}
+                    </span>
+                    {product.originalPrice > product.price && (
+                      <span className="text-xs text-[#77736D] line-through">
+                        {formatCurrency(product.originalPrice)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <QuickProductControls
+                productId={product._id}
+                initialStock={product.stock}
+                isActive={product.isActive}
+                isFeatured={product.isFeatured}
+                isNewArrival={product.isNewArrival}
+              />
+
+              <div className="flex items-center justify-end gap-2 border-t border-[#E9E7E1] pt-3">
+                <Link
+                  href={`/admin/products/${product._id}/edit`}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#E9E7E1] px-3.5 py-1.5 text-xs font-bold text-[#171717] hover:border-[#171717]"
+                >
+                  <Edit3 className="h-3.5 w-3.5" /> Edit
+                </Link>
+                <DeleteProductButton
+                  productId={product._id}
+                  productName={product.name}
+                />
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block overflow-hidden rounded-2xl border border-[#E9E7E1] bg-white">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[#E9E7E1] bg-[#F7F5F0] text-[11px] font-bold uppercase tracking-wider text-[#77736D]">
@@ -101,8 +166,8 @@ export default async function AdminProductsPage({
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
                         <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-[#F7F5F0]">
-                          <Image
-                            src={product.images[0] || "/images/luxora-icon.svg"}
+                          <SafeImage
+                            src={product.images[0] || "/images/product-placeholder.svg"}
                             alt={product.name}
                             fill
                             sizes="44px"

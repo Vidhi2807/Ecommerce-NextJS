@@ -103,7 +103,7 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 sm:justify-end">
+                <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 sm:justify-end">
                   <div className="inline-flex items-center rounded-full border border-[#E9E7E1] bg-[#F7F5F0] p-1">
                     <button
                       type="button"
@@ -131,7 +131,7 @@ export default function CartPage() {
                     </button>
                   </div>
 
-                  <div className="min-w-[96px] text-right">
+                  <div className="min-w-[80px] sm:min-w-[96px] text-right">
                     <p className="text-sm font-extrabold text-[#171717]">
                       {formatCurrency(item.price * item.quantity)}
                     </p>
